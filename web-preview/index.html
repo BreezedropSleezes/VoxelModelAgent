@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>炉素工坊 · HearthVox</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="scanlines"></div>
+  <div class="workshop">
+    <header class="topbar frame">
+      <div class="brand">
+        <svg class="iso-mark" viewBox="0 0 42 42" aria-hidden="true">
+          <path fill="#3a4a52" d="M21 4l16 9v16L21 38 5 29V13z"/>
+          <path fill="#e8893a" d="M21 4l16 9-16 9L5 13z"/>
+          <path fill="#9a4314" d="M21 22l16-9v16L21 38z"/>
+          <path fill="#efe6d4" d="M21 22L5 13v16l16 9z"/>
+        </svg>
+        <div class="brand-copy">
+          <strong>HEARTHVOX</strong>
+          <small>炉素工坊 · 先收件 · 过门再开炉</small>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="pill" id="job-pill">工单 <b>—</b></div>
+        <div class="pill" id="route-pill">路线 <b>—</b></div>
+        <div class="pill" id="fsm-pill">状态 <b>—</b></div>
+        <div class="pill" id="stat-pill">体素 <b>0</b></div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <aside class="rack frame">
+        <div class="panel-title">ORTHO <span>正交三视</span></div>
+        <div class="slots">
+          <label class="slot" data-view="front">
+            <header>FRONT 正</header>
+            <input type="file" accept="image/*" />
+            <img alt="" hidden />
+            <div class="hint">正视草稿</div>
+          </label>
+          <label class="slot" data-view="side">
+            <header>SIDE 右</header>
+            <input type="file" accept="image/*" />
+            <img alt="" hidden />
+            <div class="hint">右侧视草稿</div>
+          </label>
+          <label class="slot" data-view="top">
+            <header>TOP 顶</header>
+            <input type="file" accept="image/*" />
+            <img alt="" hidden />
+            <div class="hint">顶视草稿</div>
+          </label>
+        </div>
+      </aside>
+
+      <section class="viewport-wrap frame">
+        <canvas id="view"></canvas>
+        <div class="ghost" id="ghost">
+          <div>
+            <h2>空炉</h2>
+            <p>先说话收件。三视齐了，过门 C 确认后才能开炉。</p>
+          </div>
+        </div>
+        <div class="gate-b hide" id="gate-b">
+          <div class="gate-b-title">过门 B · 点选外观（还不能开炉）</div>
+          <div class="gate-b-grid" id="gate-b-grid"></div>
+        </div>
+        <div class="viewport-chrome">
+          <div class="frame">
+            <button class="btn-iron" id="btn-reset" type="button">复位相机</button>
+            <button class="btn-iron" id="btn-clear" type="button">清炉</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="ledger frame">
+        <div class="panel-title">LOG <span>工头手记</span></div>
+        <div class="ledger-log" id="log"></div>
+      </aside>
+    </main>
+
+    <footer class="dock frame">
+      <form class="composer" id="chat-form">
+        <textarea id="prompt" placeholder="想做什么？Ctrl+Enter 或点发送先收件。过门 D 之后再说改什么。"></textarea>
+        <div class="composer-side">
+          <button class="btn-iron" id="btn-attach" type="button">附件</button>
+          <button class="btn-iron" id="btn-send" type="submit">发送</button>
+        </div>
+        <input id="attach" type="file" multiple hidden />
+      </form>
+      <div class="actions">
+        <label class="pill">种子
+          <input id="seed" type="number" value="42" style="width:64px;margin-left:8px;background:transparent;border:0;color:#efe6d4;font:inherit;" />
+        </label>
+        <button class="btn-iron" id="btn-example" type="button">试炼红盒子</button>
+        <button class="btn-mint" id="btn-gate-c" type="button" hidden>确认三视</button>
+        <button class="btn-ember" id="btn-forge" type="button" disabled>开 炉</button>
+      </div>
+    </footer>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
