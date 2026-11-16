@@ -5,12 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "svox"
 version = "0.1.0"
-description = "Stonehearth-flavored voxel batch pipeline (props/food MVP)"
+description = "Voxel model agent generation kernel (svox)"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "numpy>=1.24",
   "PyYAML>=6.0",
+  "Pillow>=10.0",
 ]
 
 [project.optional-dependencies]
@@ -24,3 +25,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 svox = ["py.typed"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
