@@ -13,6 +13,7 @@ from svox.job import (
     ALLOWED_FORMATS,
     FORBIDDEN_THEMES,
     JobExport,
+    JobImages,
     JobParams,
     JobSpec,
 )
@@ -67,10 +68,45 @@ def _parse_size(value: Any, fallback: tuple[int, int, int]) -> tuple[int, int, i
 
 
 def load_manifest(path: str | Path) -> dict[str, Any]:
-    data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    manifest_path = Path(path)
+    data = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError(f"manifest must be a mapping: {path}")
+    data["_manifest_dir"] = str(manifest_path.parent.resolve())
     return data
+
+
+def _resolve_path(value: Any, base_dir: Path | None) -> str | None:
+    if not value:
+        return None
+    path = Path(str(value))
+    if not path.is_absolute() and base_dir is not None:
+        path = base_dir / path
+    return str(path.resolve())
+
+
+def _collect_images(
+    raw: dict[str, Any],
+    *,
+    image_front: str | None,
+    image_side: str | None,
+    image_top: str | None,
+    base_dir: Path | None,
+) -> JobImages | None:
+    block = raw.get("images") if isinstance(raw.get("images"), dict) else {}
+    front = image_front or block.get("front")
+    side = image_side or block.get("side")
+    top = image_top or block.get("top")
+    present = [p for p in (front, side, top) if p]
+    if not present:
+        return None
+    if len(present) != 3:
+        raise ValueError("image backend needs all three views: front, side, and top")
+    return JobImages(
+        front=_resolve_path(front, base_dir) or str(front),
+        side=_resolve_path(side, base_dir) or str(side),
+        top=_resolve_path(top, base_dir) or str(top),
+    )
 
 
 def normalize_job(
@@ -83,34 +119,64 @@ def normalize_job(
     formats: list[str] | None = None,
     backend: str | None = None,
     job_id: str | None = None,
+    image_front: str | None = None,
+    image_side: str | None = None,
+    image_top: str | None = None,
+    base_dir: str | Path | None = None,
 ) -> JobSpec:
     """Merge CLI overrides onto a manifest (or defaults) into a JobSpec."""
     raw = dict(manifest or {})
     params_raw = dict(raw.get("params") or {})
+    manifest_dir = Path(base_dir) if base_dir is not None else None
+    if manifest_dir is None and raw.get("_manifest_dir"):
+        manifest_dir = Path(str(raw["_manifest_dir"]))
 
-    resolved_theme = (theme or params_raw.get("theme") or raw.get("theme") or "carrot").lower()
+    views = _collect_images(
+        raw,
+        image_front=image_front,
+        image_side=image_side,
+        image_top=image_top,
+        base_dir=manifest_dir,
+    )
+
+    resolved_theme = (theme or params_raw.get("theme") or raw.get("theme") or ("image" if views else "carrot")).lower()
     if resolved_theme in FORBIDDEN_THEMES:
         raise ValueError(
             f"theme '{resolved_theme}' is architectural/building-scoped and rejected "
             "(pipeline only generates independent props/items/plants/animals)"
         )
 
-    theme_defaults = THEME_DEFAULTS.get(resolved_theme, THEME_DEFAULTS["crate"])
-    category = str(params_raw.get("category") or theme_defaults["category"]).lower()
+    theme_defaults = THEME_DEFAULTS.get(resolved_theme, {"category": "prop", "size": [16, 16, 16], "palette": None})
+    category = str(params_raw.get("category") or theme_defaults.get("category") or "prop").lower()
     if category not in ALLOWED_CATEGORIES:
         raise ValueError(f"category must be one of {sorted(ALLOWED_CATEGORIES)}, got {category}")
 
-    default_size = tuple(theme_defaults["size"])
-    resolved_size = _parse_size(size if size is not None else params_raw.get("size"), default_size)  # type: ignore[arg-type]
-
-    resolved_backend = (backend or params_raw.get("backend") or "procedural").lower()
-    if resolved_backend not in ALLOWED_BACKENDS:
+    requested_backend = (backend or params_raw.get("backend") or ("auto" if views else "procedural")).lower()
+    if requested_backend not in ALLOWED_BACKENDS:
         raise ValueError(f"backend must be one of {sorted(ALLOWED_BACKENDS)}")
-    # MVP: image backends fall back to procedural with a warning flag
-    if resolved_backend in {"image_p1", "image_p2", "auto"} and not raw.get("image"):
-        resolved_backend = "procedural"
+    if requested_backend == "auto":
+        resolved_backend = "image_p1" if views else "procedural"
+    else:
+        resolved_backend = requested_backend
+    if resolved_backend in {"image_p1", "image_p2"} and views is None:
+        raise ValueError("backend image_p1/image_p2 requires images.front, images.side, and images.top")
+    if resolved_backend == "image_p1" and views is not None:
+        pass
+    elif views is not None and requested_backend == "auto":
+        resolved_backend = "image_p1"
 
-    palette = _as_rgb_list(params_raw.get("palette")) or _as_rgb_list(theme_defaults.get("palette"))
+    size_value = size if size is not None else params_raw.get("size")
+    if size_value is None and views is not None:
+        from svox.views import infer_grid_size
+
+        resolved_size = infer_grid_size(views.front, views.side, views.top)
+    else:
+        fallback = tuple(theme_defaults.get("size") or [16, 16, 16])
+        resolved_size = _parse_size(size_value, fallback)  # type: ignore[arg-type]
+
+    palette = _as_rgb_list(params_raw.get("palette"))
+    if palette is None and resolved_backend != "image_p1":
+        palette = _as_rgb_list(theme_defaults.get("palette"))
 
     export_raw = dict(raw.get("export") or {})
     fmt_list = formats or export_raw.get("formats") or ["vox", "qb", "glb"]
@@ -120,25 +186,30 @@ def normalize_job(
         raise ValueError(f"unsupported formats: {bad}")
 
     image = raw.get("image")
-    likeness = bool(raw.get("likeness_required") or bool(image))
+    likeness = bool(raw.get("likeness_required") or bool(image) or views is not None)
     resolved_text = text if text is not None else raw.get("text")
     resolved_seed = int(seed if seed is not None else raw.get("seed", 42))
     resolved_id = job_id or raw.get("id") or f"{resolved_theme}-{resolved_seed}"
+    palette_source = str(
+        params_raw.get("palette_source") or ("reference" if resolved_backend == "image_p1" else "theme_asset")
+    )
 
     return JobSpec(
         id=str(resolved_id),
         seed=resolved_seed,
         text=resolved_text,
         image=image,
+        images=views,
         likeness_required=likeness,
         params=JobParams(
             category=category,
             theme=resolved_theme,
             size=resolved_size,
-            palette_source=str(params_raw.get("palette_source") or "theme_asset"),
+            palette_source=palette_source,
             symmetry=bool(params_raw.get("symmetry", False)),
-            backend=resolved_backend if not image else str(params_raw.get("backend") or "procedural"),
+            backend=resolved_backend,
             palette=palette,
+            palette_size=int(params_raw.get("palette_size") or 8),
         ),
         export=JobExport(formats=fmt_list),
         raw=raw,

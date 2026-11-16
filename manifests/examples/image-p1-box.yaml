@@ -1,0 +1,13 @@
+id: box-p1
+seed: 1
+text: "solid red box from three orthographic views"
+images:
+  front: ../../refs/examples/box/front.png
+  side: ../../refs/examples/box/side.png
+  top: ../../refs/examples/box/top.png
+params:
+  category: prop
+  backend: image_p1
+  palette_source: reference
+export:
+  formats: [vox, qb, glb]
