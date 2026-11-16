@@ -34,6 +34,11 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument("--json", action="store_true", help="print machine-readable result")
 
     sub.add_parser("themes", help="list built-in procedural themes")
+
+    serve = sub.add_parser("serve", help="open the voxel workshop HUD (chat + preview)")
+    serve.add_argument("--host", type=str, default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8765)
+    serve.add_argument("--out", type=str, default="out/web-jobs", help="job output directory")
     return p
 
 
@@ -98,8 +103,28 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_themes()
     if args.cmd == "run":
         return cmd_run(args)
+    if args.cmd == "serve":
+        return cmd_serve(args)
     parser.error(f"unknown command {args.cmd}")
     return 2
+
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    from svox.serve import run_server
+
+    host = args.host
+    port = int(args.port)
+    httpd = run_server(host=host, port=port, jobs_root=Path(args.out))
+    url = f"http://{host}:{port}/"
+    print(f"炉素工坊 {url}", flush=True)
+    print("Ctrl+C 结束", flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nbye")
+    finally:
+        httpd.server_close()
+    return 0
 
 
 if __name__ == "__main__":
