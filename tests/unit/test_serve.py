@@ -320,3 +320,65 @@ def test_generate_rejects_raw_slot_payload(tmp_path: Path) -> None:
         assert not (tmp_path / "skip-ingest" / "skip-ingest.glb").exists()
     finally:
         httpd.shutdown()
+
+
+def test_config_api_masks_secrets_and_blocks_job_download(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("HEARTHVOX_MODELS", "mock")
+    monkeypatch.delenv("HEARTHVOX_MODELS_PROFILE", raising=False)
+    monkeypatch.delenv("DASHSCOPE_API_KEY", raising=False)
+    monkeypatch.delenv("TENCENT_TOKENHUB_API_KEY", raising=False)
+    root = repo_root()
+    httpd, _thread = serve_in_thread(
+        host="127.0.0.1",
+        port=0,
+        jobs_root=tmp_path,
+        web_root=root / "web-preview",
+        examples_root=root / "refs" / "examples",
+    )
+    try:
+        port = httpd.server_address[1]
+        base = f"http://127.0.0.1:{port}"
+        with urllib.request.urlopen(base + "/api/config") as res:
+            before = json.loads(res.read().decode("utf-8"))
+        assert before["ok"] is True
+        assert before["needs_setup"] is True
+
+        saved = _post_json(
+            base,
+            "/api/config",
+            {
+                "mode": "prod",
+                "profile": "cn",
+                "secrets": {
+                    "DASHSCOPE_API_KEY": "sk-secret-dashscope-9999",
+                    "TENCENT_TOKENHUB_API_KEY": "th-secret-tokenhub-8888",
+                },
+            },
+        )
+        assert saved["ok"] is True
+        assert saved["mode"] == "prod"
+        assert saved["profile"] == "cn"
+        assert saved["ready"] is True
+        assert saved["missing"] == []
+        dumped = json.dumps(saved)
+        assert "sk-secret-dashscope-9999" not in dumped
+        assert "th-secret-tokenhub-8888" not in dumped
+        assert saved["keys"]["DASHSCOPE_API_KEY"]["configured"] is True
+
+        # Saved config file must never be downloadable via /jobs/
+        with pytest.raises(urllib.error.HTTPError) as exc:
+            urllib.request.urlopen(base + "/jobs/.runtime-config.json")
+        assert exc.value.code == 404
+
+        monkeypatch.setattr(
+            "svox.runtime.settings._http_probe",
+            lambda method, url, *, headers, body=None, timeout=10.0: (200, "{}"),
+        )
+        checked = _post_json(base, "/api/config/check", {})
+        assert checked["ok"] is True
+        assert len(checked["checks"]) == 2
+        assert all(c["ok"] for c in checked["checks"])
+    finally:
+        httpd.shutdown()

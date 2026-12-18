@@ -741,4 +741,7 @@ def _mid_pipeline_turn(jobs_root: Path, job_id: str, fsm: dict[str, Any]) -> dic
 
 def is_forbidden_job_path(rel: str) -> bool:
     norm = rel.replace("\\", "/").lower()
+    parts = [p for p in norm.split("/") if p]
+    if any(p.startswith(".") for p in parts):
+        return True
     return "/ingest/raw/" in f"/{norm}/" or norm.startswith("ingest/raw/")

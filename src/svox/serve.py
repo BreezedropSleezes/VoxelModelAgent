@@ -10,6 +10,12 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from svox.runtime import load_runtime
+from svox.runtime.settings import (
+    apply_saved_settings_to_env,
+    check_connectivity,
+    public_config,
+    save_settings,
+)
 from svox.workshop import (
     decode_payload,
     handle_forge,
@@ -43,7 +49,8 @@ def make_handler(*, web_root: Path, jobs_root: Path, examples_root: Path) -> typ
     jobs_root = jobs_root.resolve()
     examples_root = examples_root.resolve()
     jobs_root.mkdir(parents=True, exist_ok=True)
-    runtime = load_runtime()
+    apply_saved_settings_to_env(jobs_root, overwrite=False)
+    state = {"runtime": load_runtime()}
 
     class WorkshopHandler(BaseHTTPRequestHandler):
         server_version = "svox-workshop/0.1"
@@ -67,6 +74,9 @@ def make_handler(*, web_root: Path, jobs_root: Path, examples_root: Path) -> typ
                 self._send_json(
                     {"ok": True, "service": "hearthvox", "ingest": True, "s2": True, "s3": True, "fsm": True}
                 )
+                return
+            if path == "/api/config":
+                self._send_json(public_config(jobs_root))
                 return
             if path.startswith("/jobs/"):
                 rel = path[len("/jobs/") :]
@@ -106,7 +116,7 @@ def make_handler(*, web_root: Path, jobs_root: Path, examples_root: Path) -> typ
                     result = handle_s2_run(
                         jobs_root=jobs_root,
                         job_id=str(payload.get("id") or ""),
-                        runtime=runtime,
+                        runtime=state["runtime"],
                     )
                     self._send_json(result, 200 if result.get("ok") else 400)
                     return
@@ -124,14 +134,24 @@ def make_handler(*, web_root: Path, jobs_root: Path, examples_root: Path) -> typ
                     result = handle_s3_run(
                         jobs_root=jobs_root,
                         job_id=str(payload.get("id") or ""),
-                        runtime=runtime,
+                        runtime=state["runtime"],
                     )
                     self._send_json(result, 200 if result.get("ok") else 400)
                     return
                 if parsed.path == "/api/turn":
                     payload = self._read_body_as_json()
-                    result = handle_turn(jobs_root=jobs_root, payload=payload, runtime=runtime)
+                    result = handle_turn(jobs_root=jobs_root, payload=payload, runtime=state["runtime"])
                     self._send_json(result, 200 if result.get("ok") else 400)
+                    return
+                if parsed.path == "/api/config":
+                    payload = self._read_body_as_json()
+                    save_settings(jobs_root, payload)
+                    state["runtime"] = load_runtime()
+                    self._send_json(public_config(jobs_root), 200)
+                    return
+                if parsed.path == "/api/config/check":
+                    result = check_connectivity(jobs_root)
+                    self._send_json(result, 200)
                     return
                 self._send_json({"ok": False, "error": "unknown endpoint"}, 404)
             except Exception as exc:  # noqa: BLE001 — surface to the HUD
