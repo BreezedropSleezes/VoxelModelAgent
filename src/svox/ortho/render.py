@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import io
+from pathlib import Path
+import tempfile
 from typing import Any
+import zipfile
 
 import numpy as np
 from PIL import Image
@@ -13,25 +16,63 @@ class RenderError(RuntimeError):
     pass
 
 
-def load_mesh(glb: bytes) -> Any:
-    try:
-        import trimesh
-    except ImportError as exc:
-        raise RenderError("RENDER_FAILED: trimesh is not installed") from exc
-    scene = trimesh.load(io.BytesIO(glb), file_type="glb", force="scene")
-    if isinstance(scene, trimesh.Trimesh):
+def _extract_scene_from_zip(blob: bytes, trimesh_mod: Any) -> Any:
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td).resolve()
+        try:
+            with zipfile.ZipFile(io.BytesIO(blob)) as zf:
+                for info in zf.infolist():
+                    if info.is_dir():
+                        continue
+                    dest = (root / info.filename).resolve()
+                    dest.relative_to(root)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(zf.read(info))
+        except Exception as exc:
+            raise RenderError(f"RENDER_FAILED: invalid 3D zip archive ({exc})") from exc
+        model_path = None
+        for ext in ("*.glb", "*.gltf", "*.obj", "*.ply", "*.stl"):
+            found = sorted(root.rglob(ext))
+            if found:
+                model_path = found[0]
+                break
+        if model_path is None:
+            raise RenderError("RENDER_FAILED: zip archive contains no supported 3D mesh")
+        scene = trimesh_mod.load(str(model_path), force="scene")
+        # Bake TextureVisuals into vertex colors while extracted texture files are still on disk
+        return _scene_to_colored_mesh(scene, trimesh_mod)
+
+
+def _scene_to_colored_mesh(scene: Any, trimesh_mod: Any) -> Any:
+    if isinstance(scene, trimesh_mod.Trimesh):
         mesh = scene
+    elif hasattr(scene, "to_geometry"):
+        mesh = scene.to_geometry()
     else:
         dumped = scene.dump(concatenate=True) if hasattr(scene, "dump") else None
         mesh = dumped if dumped is not None else scene
     if not hasattr(mesh, "vertices") or not hasattr(mesh, "faces"):
-        raise RenderError("RENDER_FAILED: no triangles in GLB")
+        raise RenderError("RENDER_FAILED: no triangles in 3D asset")
     if getattr(mesh, "visual", None) is not None and hasattr(mesh.visual, "to_color"):
         try:
             mesh.visual = mesh.visual.to_color()
         except Exception:
             pass
     return mesh
+
+
+def load_mesh(glb: bytes) -> Any:
+    try:
+        import trimesh
+    except ImportError as exc:
+        raise RenderError("RENDER_FAILED: trimesh is not installed") from exc
+    if glb[:2] == b"PK":
+        return _extract_scene_from_zip(glb, trimesh)
+    try:
+        scene = trimesh.load(io.BytesIO(glb), file_type="glb", force="scene")
+    except Exception as exc:
+        raise RenderError(f"RENDER_FAILED: {exc}") from exc
+    return _scene_to_colored_mesh(scene, trimesh)
 
 
 def render_views(glb: bytes, *, size: int = 512) -> dict[str, Image.Image]:

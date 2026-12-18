@@ -364,7 +364,7 @@ def handle_s3_run(*, jobs_root: Path, job_id: str, runtime: Runtime | None = Non
     result["can_forge"] = False
     result["route"] = bundle.get("route")
     if result.get("status") == "thickness_unknown":
-        miss = ["FAL_KEY"]
+        miss = list(result.get("missing") or [runtime.role("ortho_mesh").secret or "FAL_KEY"])
         result["error"] = result.get("message")
         return apply_fsm(
             jobs_root,

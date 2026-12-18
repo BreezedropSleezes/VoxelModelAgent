@@ -155,11 +155,17 @@ def _run_generated(
     gray_bytes = encode_png(gray)
     seed = int((bundle.get("intent") or {}).get("seed") or 42)
 
+    mesh_secret = runtime.role("ortho_mesh").secret or "FAL_KEY"
     if runtime.config.mode == "prod":
         try:
             runtime.require_secret(runtime.role("ortho_mesh"))
         except MissingSecretError:
-            return _thickness_unknown(jobs_root, job_id, "缺 FAL_KEY，侧顶厚度未定。概念图还在，不拿程序化主题凑。")
+            return _thickness_unknown(
+                jobs_root,
+                job_id,
+                f"缺 {mesh_secret}，侧顶厚度未定。概念图还在，不拿程序化主题凑。",
+                missing=[mesh_secret],
+            )
 
     mesh_result = None
     err = None
@@ -168,7 +174,13 @@ def _run_generated(
             mesh_result = runtime.mesh(role_name, Mesh3DRequest(image_png=gray_bytes, seed=seed))
             break
         except MissingSecretError:
-            return _thickness_unknown(jobs_root, job_id, "缺 FAL_KEY，侧顶厚度未定。概念图还在，不拿程序化主题凑。")
+            sec = runtime.role(role_name).secret or mesh_secret
+            return _thickness_unknown(
+                jobs_root,
+                job_id,
+                f"缺 {sec}，侧顶厚度未定。概念图还在，不拿程序化主题凑。",
+                missing=[sec],
+            )
         except Exception as exc:
             err = exc
             mesh_result = None
@@ -185,6 +197,13 @@ def _run_generated(
             "gates": {"pass": False, "failures": ["MESH_FAILED"], "warnings": []},
         }
 
+    glb_rel = None
+    if mesh_result.glb:
+        glb_path = jobs_root / job_id / "s3" / "preview.glb"
+        glb_path.parent.mkdir(parents=True, exist_ok=True)
+        glb_path.write_bytes(mesh_result.glb)
+        glb_rel = _rel(jobs_root, glb_path)
+
     views_im = _images_from_mesh(mesh_result)
     front_bytes = encode_png(views_im["front"])
     front_sha = hashlib.sha256(front_bytes).hexdigest()
@@ -200,13 +219,6 @@ def _run_generated(
             "views": None,
             "gates": {"pass": False, "failures": ["CONCEPT_AS_FRONT"], "warnings": []},
         }
-
-    glb_rel = None
-    if mesh_result.glb:
-        glb_path = jobs_root / job_id / "s3" / "preview.glb"
-        glb_path.parent.mkdir(parents=True, exist_ok=True)
-        glb_path.write_bytes(mesh_result.glb)
-        glb_rel = _rel(jobs_root, glb_path)
 
     payload = _finish(
         jobs_root=jobs_root,
@@ -234,7 +246,7 @@ def _images_from_mesh(result: Any) -> dict[str, Image.Image]:
         from svox.ortho.render import RenderError, render_views
 
         try:
-            rendered = render_views(result.glb, size=512)
+            rendered = render_views(result.glb, size=256)
         except RenderError as exc:
             raise S3Error(str(exc)) from exc
         return {k: downscale_nn(rendered[k]) for k in ("front", "side", "top")}
@@ -347,7 +359,13 @@ def _write_viewset(jobs_root: Path, job_id: str, viewset: dict[str, Any]) -> Non
     path.write_text(json.dumps(viewset, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def _thickness_unknown(jobs_root: Path, job_id: str, message: str) -> dict[str, Any]:
+def _thickness_unknown(
+    jobs_root: Path,
+    job_id: str,
+    message: str,
+    *,
+    missing: list[str] | None = None,
+) -> dict[str, Any]:
     viewset = {
         "schema": SCHEMA,
         "source": "generated",
@@ -370,6 +388,6 @@ def _thickness_unknown(jobs_root: Path, job_id: str, message: str) -> dict[str, 
         "views": None,
         "gates": viewset["gates"],
         "viewset": viewset,
-        "missing": ["FAL_KEY"],
+        "missing": list(missing or ["FAL_KEY"]),
         "message": message,
     }

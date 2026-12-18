@@ -1,5 +1,6 @@
 import json
 import os
+from pathlib import Path
 
 import pytest
 
@@ -230,3 +231,27 @@ def test_cn_profile_dashscope_chat_wan_and_tokenhub(monkeypatch: pytest.MonkeyPa
     assert rt.segment("segment", b"raw-png") == b"raw-png"
     assert "ds-test-key" not in json.dumps(calls)
     assert "th-test-key" not in json.dumps(calls)
+
+
+def test_cn_profile_missing_tokenhub_key_names_secret(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from svox.concept.paint import mock_concept_png
+    from svox.ortho.pipeline import run_s3
+
+    monkeypatch.setenv("HEARTHVOX_MODELS_PROFILE", "cn")
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "ds-test")
+    monkeypatch.delenv("TENCENT_TOKENHUB_API_KEY", raising=False)
+    png = mock_concept_png(1, subject="carrot")
+    img_path = tmp_path / "cn-miss" / "concept.png"
+    img_path.parent.mkdir(parents=True)
+    img_path.write_bytes(png)
+    sheet = {"schema": "concept_sheet/1", "pick_id": "cnd_1", "image_path": "cn-miss/concept.png"}
+    bundle = {"route": "research_then_concept", "status": "ready", "intent": {"prompt": "胡萝卜", "seed": 1}, "artifacts": []}
+    (tmp_path / "cn-miss" / "input_bundle.json").write_text(json.dumps(bundle), encoding="utf-8")
+
+    rt = load_runtime(mode="prod")
+    res = run_s3(runtime=rt, jobs_root=tmp_path, job_id="cn-miss", bundle=bundle, concept_sheet=sheet)
+    assert res["status"] == "thickness_unknown"
+    assert res["missing"] == ["TENCENT_TOKENHUB_API_KEY"]
+    assert "TENCENT_TOKENHUB_API_KEY" in (res["message"] or "")
