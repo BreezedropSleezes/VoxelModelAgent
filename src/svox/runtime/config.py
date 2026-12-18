@@ -53,6 +53,13 @@ def repo_root() -> Path:
 
 def default_config_path() -> Path:
     root = repo_root()
+    profile = (os.environ.get("HEARTHVOX_MODELS_PROFILE") or "").strip().lower()
+    if profile and profile != "default":
+        for relative in (f"configs/models.{profile}.yaml", f"config/models.{profile}.yaml"):
+            path = root / relative
+            if path.is_file():
+                return path
+        raise FileNotFoundError(f"models.{profile}.yaml not found under configs/ or config/")
     for relative in ("configs/models.yaml", "config/models.yaml"):
         path = root / relative
         if path.is_file():

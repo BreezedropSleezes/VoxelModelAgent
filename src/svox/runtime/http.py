@@ -25,6 +25,9 @@ from svox.runtime.providers import (
 )
 
 OPENAI_DEFAULT = "https://api.openai.com/v1"
+DASHSCOPE_COMPAT_DEFAULT = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+DASHSCOPE_HOST_DEFAULT = "https://dashscope.aliyuncs.com"
+TENCENT_TOKENHUB_DEFAULT = "https://tokenhub.tencentmaas.com"
 RECRAFT_RASTER = "https://external.api.recraft.ai/v1/images/generations/raster"
 BRAVE_WEB = "https://api.search.brave.com/res/v1/web/search"
 BRAVE_IMAGES = "https://api.search.brave.com/res/v1/images/search"
@@ -89,9 +92,29 @@ def openai_base() -> str:
     return (os.environ.get("OPENAI_BASE_URL") or OPENAI_DEFAULT).rstrip("/")
 
 
+def dashscope_compat_base() -> str:
+    raw = os.environ.get("DASHSCOPE_BASE_URL")
+    if raw:
+        return raw.rstrip("/")
+    host = (os.environ.get("DASHSCOPE_API_HOST") or "").strip().rstrip("/")
+    if host:
+        return f"{host}/compatible-mode/v1"
+    return DASHSCOPE_COMPAT_DEFAULT
+
+
+def dashscope_api_host() -> str:
+    return (os.environ.get("DASHSCOPE_API_HOST") or DASHSCOPE_HOST_DEFAULT).rstrip("/")
+
+
+def tencent_tokenhub_base() -> str:
+    return (os.environ.get("TENCENT_TOKENHUB_BASE_URL") or TENCENT_TOKENHUB_DEFAULT).rstrip("/")
+
+
 class OpenAIChatProvider:
     def complete(self, role: RoleConfig, request: ChatRequest) -> ChatResponse:
         extra = role.extra or {}
+        if role.provider in {"dashscope", "deepseek", "openai_compat"} or extra.get("api") == "chat_completions":
+            return _chat_completions_complete(role, request)
         headers = {
             "Authorization": f"Bearer {os.environ.get(role.secret or 'OPENAI_API_KEY') or ''}",
         }
@@ -180,12 +203,116 @@ def _parse_responses(data: dict[str, Any]) -> ChatResponse:
     return ChatResponse(text="\n".join(texts) or None, tool_calls=tool_calls)
 
 
+def _chat_completions_base(role: RoleConfig) -> str:
+    extra = role.extra or {}
+    if extra.get("base_url"):
+        return str(extra["base_url"]).rstrip("/")
+    if role.provider == "dashscope":
+        return dashscope_compat_base()
+    if role.provider == "deepseek":
+        return (os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com").rstrip("/")
+    return openai_base()
+
+
+def _chat_completions_messages(request: ChatRequest) -> list[dict[str, Any]]:
+    msgs: list[dict[str, Any]] = []
+    for msg in request.messages:
+        role = str(msg.get("role") or "user")
+        text = msg.get("content")
+        if not isinstance(text, str):
+            text = json.dumps(text, ensure_ascii=False)
+        msgs.append({"role": role if role in {"user", "assistant", "system"} else "user", "content": text})
+    if request.images:
+        for i in range(len(msgs) - 1, -1, -1):
+            if msgs[i].get("role") == "user":
+                parts: list[dict[str, Any]] = [{"type": "text", "text": str(msgs[i]["content"])}]
+                for png in request.images:
+                    b64 = base64.b64encode(png).decode("ascii")
+                    parts.append(
+                        {
+                            "type": "image_url",
+                            "image_url": {"url": f"data:image/png;base64,{b64}"},
+                        }
+                    )
+                msgs[i]["content"] = parts
+                break
+    return msgs
+
+
+def _parse_chat_completions(data: dict[str, Any]) -> ChatResponse:
+    choices = data.get("choices") or []
+    if not choices or not isinstance(choices[0], dict):
+        return ChatResponse(text=None, tool_calls=[])
+    message = choices[0].get("message") or {}
+    content = message.get("content")
+    text: str | None = None
+    if isinstance(content, str):
+        text = content or None
+    elif isinstance(content, list):
+        chunks = [str(p.get("text")) for p in content if isinstance(p, dict) and p.get("text")]
+        text = "\n".join(chunks) or None
+    tool_calls: list[ToolCall] = []
+    for item in message.get("tool_calls") or []:
+        if not isinstance(item, dict):
+            continue
+        fn = item.get("function") or {}
+        name = str(fn.get("name") or item.get("name") or "")
+        args = fn.get("arguments") or {}
+        if isinstance(args, str):
+            try:
+                args = json.loads(args)
+            except json.JSONDecodeError:
+                args = {}
+        if name:
+            tool_calls.append(ToolCall(name, args if isinstance(args, dict) else {}))
+    return ChatResponse(text=text, tool_calls=tool_calls)
+
+
+def _chat_completions_complete(role: RoleConfig, request: ChatRequest) -> ChatResponse:
+    extra = role.extra or {}
+    secret_name = role.secret or ("DASHSCOPE_API_KEY" if role.provider == "dashscope" else "OPENAI_API_KEY")
+    headers = {"Authorization": f"Bearer {os.environ.get(secret_name) or ''}"}
+    body: dict[str, Any] = {
+        "model": role.model,
+        "messages": _chat_completions_messages(request),
+    }
+    if request.tools:
+        body["tools"] = [
+            {
+                "type": "function",
+                "function": {
+                    "name": t.get("name"),
+                    "description": t.get("description") or "",
+                    "parameters": t.get("parameters") or {"type": "object", "properties": {}},
+                },
+            }
+            for t in request.tools
+        ]
+        body["tool_choice"] = "auto"
+    if "enable_thinking" in extra:
+        body["enable_thinking"] = bool(extra["enable_thinking"])
+
+    def once() -> ChatResponse:
+        _status, data = json_request(
+            "POST",
+            f"{_chat_completions_base(role)}/chat/completions",
+            headers=headers,
+            body=body,
+            timeout=role.timeout_s,
+        )
+        return _parse_chat_completions(data)
+
+    return _with_retries(once, timeout=role.timeout_s)
+
+
 class ProdImageProvider:
     def generate(self, role: RoleConfig, request: ImageGenRequest) -> ImageGenResult:
         if role.provider == "recraft":
             return _recraft_generate(role, request)
         if role.provider == "openai":
             return _openai_image_generate(role, request)
+        if role.provider == "dashscope":
+            return _dashscope_wan_generate(role, request)
         raise HttpError(f"no image adapter for provider={role.provider}")
 
 
@@ -266,6 +393,97 @@ def _b64_image(data: dict[str, Any]) -> bytes:
     if not b64:
         raise HttpError("image API missing b64_json")
     return base64.b64decode(b64)
+
+
+def _wan_color_palette(colors: list[tuple[int, int, int]] | None) -> list[dict[str, str]] | None:
+    """wan2.7-image requires 3..10 hex entries whose percentage ratios sum to 100.00%."""
+    if not colors:
+        return None
+    uniq: list[tuple[int, int, int]] = []
+    seen: set[tuple[int, int, int]] = set()
+    for rgb in colors:
+        item = (max(0, min(255, int(rgb[0]))), max(0, min(255, int(rgb[1]))), max(0, min(255, int(rgb[2]))))
+        if item not in seen:
+            seen.add(item)
+            uniq.append(item)
+    if len(uniq) < 3:
+        return None
+    uniq = uniq[:10]
+    n = len(uniq)
+    base_bp = 10000 // n
+    rem_bp = 10000 - base_bp * n
+    out: list[dict[str, str]] = []
+    for idx, (r, g, b) in enumerate(uniq):
+        bp = base_bp + (rem_bp if idx == 0 else 0)
+        out.append({"hex": f"#{r:02X}{g:02X}{b:02X}", "ratio": f"{bp / 100:.2f}%"})
+    return out
+
+
+def _dashscope_wan_generate(role: RoleConfig, request: ImageGenRequest) -> ImageGenResult:
+    extra = role.extra or {}
+    headers = {
+        "Authorization": f"Bearer {os.environ.get(role.secret or 'DASHSCOPE_API_KEY') or ''}",
+    }
+    raw_size = str(extra.get("size") or request.size or "1024*1024").replace("x", "*").replace("X", "*")
+    params: dict[str, Any] = {
+        "size": raw_size,
+        "n": 1,
+        "seed": int(request.seed),
+        "watermark": False,
+        "enable_sequential": False,
+        "thinking_mode": bool(extra.get("thinking_mode", False)),
+    }
+    palette = _wan_color_palette(request.colors)
+    if palette:
+        params["color_palette"] = palette
+    body = {
+        "model": role.model,
+        "input": {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [{"text": request.prompt}],
+                }
+            ]
+        },
+        "parameters": params,
+    }
+    # wan2.7-image has no negative_prompt; Avoid: is already baked into request.prompt.
+    assert "negative_prompt" not in body
+    assert "negative_prompt" not in params
+
+    def once() -> ImageGenResult:
+        _status, data = json_request(
+            "POST",
+            f"{dashscope_api_host()}/api/v1/services/aigc/multimodal-generation/generation",
+            headers=headers,
+            body=body,
+            timeout=role.timeout_s,
+        )
+        url = _wan_image_url(data)
+        if not url:
+            raise HttpError(f"dashscope {role.model} returned no image url")
+        png = fetch_bytes(url, timeout=60)
+        return ImageGenResult(png=png, seed=request.seed, model_id=role.model)
+
+    return _with_retries(once, timeout=role.timeout_s)
+
+
+def _wan_image_url(data: dict[str, Any]) -> str | None:
+    output = data.get("output") or {}
+    for choice in output.get("choices") or []:
+        if not isinstance(choice, dict):
+            continue
+        msg = choice.get("message") or {}
+        for part in msg.get("content") or []:
+            if isinstance(part, dict):
+                url = part.get("image") or part.get("url")
+                if isinstance(url, str) and url.startswith("http"):
+                    return url
+    for item in output.get("results") or []:
+        if isinstance(item, dict) and isinstance(item.get("url"), str):
+            return item["url"]
+    return None
 
 
 class BraveSearchProvider:
@@ -404,6 +622,8 @@ def _png_data_uri(png: bytes) -> str:
 
 class FalSegmentProvider:
     def segment(self, role: RoleConfig, png: bytes) -> bytes:
+        if role.provider == "local":
+            return png
         data = fal_run(
             role.model,
             {
@@ -428,6 +648,8 @@ class FalSegmentProvider:
 
 class FalMesh3DProvider:
     def generate(self, role: RoleConfig, request: Mesh3DRequest) -> Mesh3DResult:
+        if role.provider == "tencent_tokenhub":
+            return _tencent_tokenhub_generate(role, request)
         uri = _png_data_uri(request.image_png)
         secret = role.secret or "FAL_KEY"
         if "hunyuan" in (role.model or "") or role.name == "ortho_mesh_fb":
@@ -446,3 +668,70 @@ class FalMesh3DProvider:
             raise HttpError(f"{role.model} returned no mesh url")
         glb = fetch_bytes(url, timeout=60)
         return Mesh3DResult(glb=glb, view_pngs={}, model_id=role.model)
+
+
+def _tokenhub_glb_url(data: dict[str, Any]) -> str | None:
+    items = data.get("data")
+    if isinstance(items, dict):
+        url = items.get("url")
+        return url if isinstance(url, str) and url.startswith("http") else None
+    if isinstance(items, list):
+        for item in items:
+            if isinstance(item, dict) and str(item.get("type") or "").lower() == "glb":
+                url = item.get("url")
+                if isinstance(url, str) and url.startswith("http"):
+                    return url
+        for item in items:
+            if isinstance(item, dict):
+                url = item.get("url")
+                if isinstance(url, str) and ".glb" in url.lower():
+                    return url
+    return _first_url(data)
+
+
+def _tencent_tokenhub_generate(role: RoleConfig, request: Mesh3DRequest) -> Mesh3DResult:
+    secret_name = role.secret or "TENCENT_TOKENHUB_API_KEY"
+    headers = {"Authorization": f"Bearer {os.environ.get(secret_name) or ''}"}
+    base = tencent_tokenhub_base()
+    body: dict[str, Any] = {
+        "model": role.model,
+        "image_base64": base64.b64encode(request.image_png).decode("ascii"),
+        "generate_type": "Normal",
+        "enable_pbr": False,
+    }
+    if "style_reference" in json.dumps(body):
+        raise HttpError("refusing style_reference in mesh call")
+    _s, submitted = json_request(
+        "POST",
+        f"{base}/v1/api/3d/submit",
+        headers=headers,
+        body=body,
+        timeout=min(role.timeout_s, 60),
+    )
+    task_id = submitted.get("id")
+    if not task_id:
+        raise HttpError(f"tokenhub {role.model} submit returned no id")
+
+    deadline = time.time() + float(role.timeout_s)
+    current = submitted
+    while time.time() < deadline:
+        status = str(current.get("status") or "").lower()
+        if status == "completed":
+            url = _tokenhub_glb_url(current)
+            if not url:
+                raise HttpError(f"tokenhub {role.model} completed without glb url")
+            glb = fetch_bytes(url, timeout=60)
+            return Mesh3DResult(glb=glb, view_pngs={}, model_id=role.model)
+        if status in {"failed", "error", "cancelled"}:
+            err = current.get("error") or {}
+            msg = err.get("message") if isinstance(err, dict) else str(err)
+            raise HttpError(f"tokenhub {role.model} failed: {msg or status}")
+        time.sleep(2.0)
+        _qs, current = json_request(
+            "POST",
+            f"{base}/v1/api/3d/query",
+            headers=headers,
+            body={"model": role.model, "id": str(task_id)},
+            timeout=30,
+        )
+    raise HttpError(f"tokenhub {role.model} timed out after {role.timeout_s}s")

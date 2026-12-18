@@ -1,0 +1,65 @@
+# China-payable API profile: Alibaba Cloud Bailian (DashScope) + Tencent Cloud TokenHub Hunyuan3D.
+# Secrets stay in the environment, never here.
+schema: hearthvox.models/v1
+mode_default: mock
+
+roles:
+  planner:
+    provider: dashscope
+    model: qwen3.7-plus
+    api: chat_completions
+    enable_thinking: false
+    timeout_s: 30
+    secret: DASHSCOPE_API_KEY
+  vision:
+    provider: dashscope
+    model: qwen3.7-plus
+    api: chat_completions
+    enable_thinking: false
+    timeout_s: 30
+    secret: DASHSCOPE_API_KEY
+  painter:
+    provider: dashscope
+    model: wan2.7-image
+    size: "1024*1024"
+    thinking_mode: false
+    timeout_s: 90
+    secret: DASHSCOPE_API_KEY
+  painter_flat:
+    provider: dashscope
+    model: wan2.7-image
+    size: "1024*1024"
+    thinking_mode: false
+    timeout_s: 90
+    secret: DASHSCOPE_API_KEY
+  painter_fast:
+    provider: dashscope
+    model: wan2.7-image-pro
+    size: "1024*1024"
+    thinking_mode: false
+    timeout_s: 120
+    secret: DASHSCOPE_API_KEY
+  search:
+    provider: brave
+    timeout_s: 8
+    secret: BRAVE_API_KEY
+    optional: true
+  segment:
+    provider: local
+    model: magenta-key
+    timeout_s: 10
+    optional: true
+  ortho_mesh:
+    provider: tencent_tokenhub
+    model: hy-3d-express
+    timeout_s: 180
+    secret: TENCENT_TOKENHUB_API_KEY
+  ortho_mesh_fb:
+    provider: tencent_tokenhub
+    model: hy-3d-3.1
+    timeout_s: 180
+    secret: TENCENT_TOKENHUB_API_KEY
+  identity:
+    provider: local
+    model: facebook/dinov2-base
+    optional: true

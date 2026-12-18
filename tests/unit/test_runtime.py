@@ -122,3 +122,111 @@ def test_default_mode_is_mock(monkeypatch: pytest.MonkeyPatch) -> None:
     assert rt.config.mode == "mock"
     assert "planner" in rt.config.roles
     assert os.environ.get("OPENAI_API_KEY") or True
+
+
+def test_cn_profile_dashscope_chat_wan_and_tokenhub(monkeypatch: pytest.MonkeyPatch) -> None:
+    from svox.runtime import Mesh3DRequest
+
+    monkeypatch.setenv("HEARTHVOX_MODELS_PROFILE", "cn")
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "ds-test-key")
+    monkeypatch.setenv("TENCENT_TOKENHUB_API_KEY", "th-test-key")
+    monkeypatch.setattr("svox.runtime.http.time.sleep", lambda _s: None)
+
+    calls: list[dict] = []
+
+    def fake_json(method, url, *, headers, body=None, timeout=30):
+        calls.append({"method": method, "url": url, "body": body})
+        if url.endswith("/chat/completions"):
+            return 200, {
+                "choices": [
+                    {
+                        "message": {
+                            "content": "ok",
+                            "tool_calls": [
+                                {
+                                    "id": "call_1",
+                                    "type": "function",
+                                    "function": {"name": "style_brief", "arguments": '{"text":"carrot"}'},
+                                }
+                            ],
+                        }
+                    }
+                ]
+            }
+        if "multimodal-generation/generation" in url:
+            return 200, {
+                "output": {
+                    "choices": [
+                        {
+                            "message": {
+                                "content": [{"type": "image", "image": "https://example.com/wan.png"}]
+                            }
+                        }
+                    ]
+                }
+            }
+        if url.endswith("/v1/api/3d/submit"):
+            return 200, {"id": "job-3d-1", "status": "queued"}
+        if url.endswith("/v1/api/3d/query"):
+            return 200, {
+                "id": "job-3d-1",
+                "status": "completed",
+                "data": [
+                    {"type": "obj", "url": "https://example.com/a.obj"},
+                    {"type": "glb", "url": "https://example.com/a.glb"},
+                ],
+            }
+        raise AssertionError(f"unexpected url: {url}")
+
+    def fake_bytes(url, *, timeout=60, headers=None):
+        if url.endswith(".png"):
+            return b"\x89PNG\r\n\x1a\n"
+        if url.endswith(".glb"):
+            return b"glTF-cn"
+        raise AssertionError(f"unexpected fetch url: {url}")
+
+    monkeypatch.setattr("svox.runtime.http.json_request", fake_json)
+    monkeypatch.setattr("svox.runtime.http.fetch_bytes", fake_bytes)
+
+    rt = load_runtime(mode="prod")
+    assert rt.config.path.name == "models.cn.yaml"
+
+    chat = rt.chat(
+        "planner",
+        ChatRequest(
+            messages=[{"role": "user", "content": "胡萝卜"}],
+            tools=[{"name": "style_brief", "description": "brief", "parameters": {"type": "object"}}],
+            images=[b"\x89PNG"],
+        ),
+    )
+    assert chat.text == "ok"
+    assert chat.tool_calls and chat.tool_calls[0].name == "style_brief"
+    assert chat.tool_calls[0].arguments == {"text": "carrot"}
+
+    img = rt.paint(
+        "painter",
+        ImageGenRequest(
+            prompt="carrot\nAvoid: photograph",
+            seed=7,
+            colors=[(230, 110, 40), (50, 140, 55), (120, 70, 30)],
+            background=(255, 0, 255),
+        ),
+    )
+    assert img.png.startswith(b"\x89PNG")
+    wan_call = next(c for c in calls if "multimodal-generation/generation" in c["url"])
+    wan_params = wan_call["body"]["parameters"]
+    assert "negative_prompt" not in wan_params
+    assert wan_params["size"] == "1024*1024"
+    palette = wan_params["color_palette"]
+    assert len(palette) == 3
+    total_pct = sum(float(item["ratio"].rstrip("%")) for item in palette)
+    assert abs(total_pct - 100.0) < 1e-6
+
+    mesh = rt.mesh("ortho_mesh", Mesh3DRequest(image_png=b"\x89PNG", seed=9))
+    assert mesh.glb == b"glTF-cn"
+    submit_call = next(c for c in calls if c["url"].endswith("/v1/api/3d/submit"))
+    assert "style_reference" not in json.dumps(submit_call["body"])
+    assert "data:image" not in submit_call["body"]["image_base64"]
+    assert rt.segment("segment", b"raw-png") == b"raw-png"
+    assert "ds-test-key" not in json.dumps(calls)
+    assert "th-test-key" not in json.dumps(calls)
