@@ -35,6 +35,9 @@
         <div class="pill" id="route-pill">路线 <b>—</b></div>
         <div class="pill" id="fsm-pill">状态 <b>—</b></div>
         <div class="pill" id="stat-pill">体素 <b>0</b></div>
+        <button class="btn-iron btn-cfg" id="btn-config" type="button" title="配置 API Key 并检测连通性">
+          <span class="dot" id="cfg-dot"></span>配置
+        </button>
       </div>
     </header>
 
@@ -72,8 +75,22 @@
           </div>
         </div>
         <div class="gate-b hide" id="gate-b">
-          <div class="gate-b-title">过门 B · 点选外观（还不能开炉）</div>
+          <div class="gate-b-head">
+            <div class="gate-b-title" id="gate-b-title">过门 B · 点选外观（还不能开炉）</div>
+            <button class="btn-iron hide" id="btn-s2-retry" type="button">重画概念图</button>
+          </div>
           <div class="gate-b-grid" id="gate-b-grid"></div>
+        </div>
+        <div class="s3-panel hide" id="s3-panel">
+          <div class="s3-head">
+            <div class="gate-b-title" id="s3-title">S3 · 正交三视图</div>
+            <div class="s3-actions">
+              <button class="btn-iron hide" id="btn-s3-retry" type="button">重跑三视图</button>
+              <button class="btn-iron hide" id="btn-s3-confirm" type="button">确认三视（过门 C）</button>
+            </div>
+          </div>
+          <div class="s3-status hide" id="s3-status"></div>
+          <div class="s3-views hide" id="s3-views"></div>
         </div>
         <div class="viewport-chrome">
           <div class="frame">
@@ -107,6 +124,44 @@
         <button class="btn-ember" id="btn-forge" type="button" disabled>开 炉</button>
       </div>
     </footer>
+  </div>
+
+  <div class="modal-backdrop hide" id="cfg-modal" role="dialog" aria-modal="true" aria-labelledby="cfg-title">
+    <div class="modal frame">
+      <div class="modal-head">
+        <strong id="cfg-title">API 钥匙与连通检测</strong>
+        <button class="btn-iron btn-sm" id="cfg-close" type="button">关闭</button>
+      </div>
+      <p class="modal-note" id="cfg-note">
+        钥匙仅保存在本机 <code>out/web-jobs/.runtime-config.json</code>（已忽略提交，不外泄）。留空保存会保留已填钥匙。
+      </p>
+      <div class="cfg-row">
+        <label>运行模式
+          <select id="cfg-mode">
+            <option value="prod">正式 API (prod)</option>
+            <option value="mock">本地演示 (mock · 不连外网)</option>
+          </select>
+        </label>
+        <label>模型线路
+          <select id="cfg-profile">
+            <option value="cn">国内 API（阿里云百炼 + 腾讯云混元 3D）</option>
+            <option value="default">海外 API（OpenAI + Recraft + fal）</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="cfg-fields" id="cfg-fields"></div>
+
+      <div class="cfg-checks" id="cfg-checks"></div>
+
+      <div class="modal-foot">
+        <button class="btn-iron" id="cfg-mock" type="button">先用 Mock 演示</button>
+        <div class="modal-foot-right">
+          <button class="btn-mint" id="cfg-test" type="button">检查连通</button>
+          <button class="btn-ember" id="cfg-save" type="button">保存并应用</button>
+        </div>
+      </div>
+    </div>
   </div>
   <script type="module" src="/app.js"></script>
 </body>
