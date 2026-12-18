@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 
 from PIL import Image
 
-from svox.concept.gate import score_candidate
+from svox.concept.gate import explain_codes, score_candidate
 from svox.concept.paint import decode_rgba, encode_png, fit_square, key_magenta, mock_concept_png
 from svox.concept.prompt import (
     CATEGORY_DEFAULTS,
@@ -268,47 +268,92 @@ class ConceptTools:
                 break
         return {"colors": colors, "background_rgb": [255, 0, 255]}
 
+    @staticmethod
+    def _parse_rgb(item: Any) -> tuple[int, int, int] | None:
+        if isinstance(item, str):
+            s = item.strip().lstrip("#")
+            if len(s) == 6 and all(c in "0123456789abcdefABCDEF" for c in s):
+                return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16))
+            return None
+        if isinstance(item, dict):
+            item = item.get("rgb") or item.get("hex")
+            return ConceptTools._parse_rgb(item)
+        if isinstance(item, (list, tuple)) and len(item) >= 3:
+            try:
+                r, g, b = int(item[0]), int(item[1]), int(item[2])
+                if 0 <= r <= 255 and 0 <= g <= 255 and 0 <= b <= 255:
+                    return (r, g, b)
+            except (TypeError, ValueError):
+                return None
+        return None
+
     def style_brief(
         self,
         text: str | None = None,
+        subject: str | None = None,
+        masses: list[Any] | None = None,
+        colors: list[Any] | None = None,
         captions: list[Any] | None = None,
         palettes: list[Any] | None = None,
         assumption: str | None = None,
         category: str | None = None,
     ) -> dict[str, Any]:
         del captions
-        cat = guess_category(text or self.prompt, category or self.category)
+        raw_text = (text or self.prompt or "").strip()
+        cat = guess_category(subject or raw_text, category or self.category)
         base = dict(CATEGORY_DEFAULTS[cat])
-        if "胡萝卜" in (text or self.prompt) or "carrot" in (text or self.prompt).lower():
+        if "胡萝卜" in raw_text or "carrot" in raw_text.lower():
             base = dict(CATEGORY_DEFAULTS["plant"])
             cat = "plant"
         palette = list(base["palette"])
-        if palettes:
+        if colors:
+            parsed = [rgb for rgb in (self._parse_rgb(c) for c in colors) if rgb is not None]
+            if parsed:
+                palette = parsed[:8]
+        elif palettes:
             extra = []
             for block in palettes:
                 for item in block.get("colors") or []:
-                    rgb = item.get("rgb") if isinstance(item, dict) else item
-                    if rgb and len(rgb) >= 3:
-                        extra.append((int(rgb[0]), int(rgb[1]), int(rgb[2])))
+                    rgb = self._parse_rgb(item)
+                    if rgb is not None:
+                        extra.append(rgb)
             if extra:
                 palette = extra[:8]
-        subject = str(base["subject"])
-        raw_text = (text or self.prompt or "").strip()
-        if raw_text:
-            subject = raw_text[:80]
-        if "胡萝卜" in raw_text or "carrot" in raw_text.lower():
-            subject = "carrot with leafy top"
+
+        chosen_subject = str(base["subject"])
+        if subject and subject.strip():
+            chosen_subject = subject.strip()[:80]
+        elif raw_text:
+            chosen_subject = raw_text[:80]
+        if ("胡萝卜" in raw_text or "carrot" in raw_text.lower()) and not subject:
+            chosen_subject = "carrot with leafy top"
             cat = "plant"
             base = dict(CATEGORY_DEFAULTS["plant"])
-            palette = list(base["palette"]) if not palettes else palette
-        masses = list(base["masses"])
+            palette = list(base["palette"]) if not (colors or palettes) else palette
+
+        chosen_masses: list[dict[str, Any]] = []
+        if masses:
+            for idx, m in enumerate(masses[:4]):
+                if isinstance(m, str) and m.strip():
+                    chosen_masses.append({"name": f"part_{idx + 1}", "shape": m.strip()[:60]})
+                elif isinstance(m, dict) and (m.get("shape") or m.get("name")):
+                    chosen_masses.append(
+                        {
+                            "name": str(m.get("name") or f"part_{idx + 1}")[:30],
+                            "shape": str(m.get("shape") or m.get("name"))[:60],
+                            **({"colors": m["colors"]} if m.get("colors") else {}),
+                        }
+                    )
+        if not chosen_masses:
+            chosen_masses = list(base["masses"])
+
         assume = assumption or str(base["assumption"])
-        prompt = fill_prompt(subject, masses, palette)
+        prompt = fill_prompt(chosen_subject, chosen_masses, palette)
         brief = {
-            "subject": subject,
+            "subject": chosen_subject,
             "category": cat,
             "assumption": assume,
-            "masses": masses,
+            "masses": chosen_masses,
             "palette": [{"rgb": list(c)} for c in palette],
             "viewpoint": dict(VIEWPOINT),
             "omit": [],
@@ -450,19 +495,29 @@ class ConceptTools:
                 "model": sidecar["model"]["id"],
                 "metrics": gate["metrics"],
                 "codes": gate["codes"],
+                "reasons": explain_codes(gate["codes"], gate["metrics"]),
                 "hard_pass": gate["hard_pass"],
                 "score": gate["score"],
                 "assumption": (self.brief or {}).get("assumption"),
             }
 
         out: list[dict[str, Any]] = []
+        errors: list[str] = []
         with ThreadPoolExecutor(max_workers=min(4, n)) as pool:
             futs = [pool.submit(one, s) for s in seed_list]
             for fut in as_completed(futs):
-                out.append(fut.result())
+                try:
+                    out.append(fut.result())
+                except Exception as exc:
+                    errors.append(str(exc))
+        if not out:
+            raise ToolError(f"生图失败: {errors[0] if errors else '未知错误'}")
         out.sort(key=lambda c: (-float(c.get("score") or 0), int(c.get("seed") or 0)))
         self.candidates.extend(out)
-        return {"candidates": out}
+        res: dict[str, Any] = {"candidates": out}
+        if errors:
+            res["errors"] = errors
+        return res
 
     def ask_user(self, question: str = "", options: list[str] | None = None, why: str = "") -> dict[str, Any]:
         self.asks += 1

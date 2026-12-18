@@ -5,18 +5,19 @@ from __future__ import annotations
 from typing import Any
 
 POSITIVE = """A single {subject} as one game-prop concept for a stylized voxel village.
-Three-quarter view, yaw 40 degrees, pitch 15 degrees, entire object in frame, centered, resting so the ground contact is clear.
+Three-quarter view, yaw 40 degrees, pitch 15 degrees, entire object in frame with generous empty magenta margin around all four sides (object fills about 50% of the frame), centered, isolated object only.
 Major volumes only: {masses_sentence}.
 Chunky readable volumes, big simple parts, flat local color, hard edges between color regions, one shade step per volume at most.
 Palette, use these and no others: {hex_list}.
-Background: flat solid magenta #FF00FF, no floor texture, no cast shadow, no scenery.
+Background: flat solid magenta #FF00FF, no floor, no ground block, no pedestal, no reflection, no cast shadow, no scenery.
 Stylized illustration with clay-like chunky forms."""
 
 NEGATIVE = """photorealistic, photograph, octane render, subsurface scattering, pores, filigree,
 particles, thin wires, hair strands, dirt specks, water drops, text, watermark, logo,
 multiple objects, hands, people, scenery, table, grass, room, isometric town,
 building, house, cutaway, blueprint, orthographic model sheet, sprite sheet,
-official game screenshot"""
+official game screenshot, reflection, mirror reflection, water reflection,
+pedestal, base, plinth, grass block, dirt block, floating island, ground tile, cast shadow"""
 
 VIEWPOINT = {"name": "three_quarter", "yaw_deg": 40, "pitch_deg": 15}
 

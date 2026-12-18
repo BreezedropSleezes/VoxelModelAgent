@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 import io
 
 import numpy as np
@@ -42,6 +43,55 @@ def fit_square(im: Image.Image, size: int = SIZE, fill: tuple[int, int, int] = M
     return canvas
 
 
+def _border_flood_magenta(rgb: np.ndarray, *, tol: float = 48.0) -> np.ndarray | None:
+    """Detect uniform magenta-ish border from diffusion outputs and flood-fill from canvas edges."""
+    h, w = rgb.shape[:2]
+    if h < 4 or w < 4:
+        return None
+    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]], axis=0)
+    bg = np.median(border, axis=0)
+    # Must look like a magenta/pink chroma key background and be consistent along the border
+    if not (bg[0] >= 150 and bg[2] >= 140 and bg[1] <= 150 and (bg[0] - bg[1]) >= 40 and (bg[2] - bg[1]) >= 40):
+        return None
+    bdist = np.sqrt(np.sum((border - bg) ** 2, axis=-1))
+    if float(np.mean(bdist <= tol)) < 0.50:
+        return None
+    dist = np.sqrt(np.sum((rgb - bg) ** 2, axis=-1))
+    magenta_tint = (rgb[..., 0] - rgb[..., 1] >= 35) & (rgb[..., 2] - rgb[..., 1] >= 35)
+    cand = (dist <= tol) | (magenta_tint & (dist <= tol * 1.5))
+    bg_mask = np.zeros((h, w), dtype=bool)
+    q: deque[tuple[int, int]] = deque()
+    for x in range(w):
+        if cand[0, x] and not bg_mask[0, x]:
+            bg_mask[0, x] = True
+            q.append((0, x))
+        if cand[h - 1, x] and not bg_mask[h - 1, x]:
+            bg_mask[h - 1, x] = True
+            q.append((h - 1, x))
+    for y in range(h):
+        if cand[y, 0] and not bg_mask[y, 0]:
+            bg_mask[y, 0] = True
+            q.append((y, 0))
+        if cand[y, w - 1] and not bg_mask[y, w - 1]:
+            bg_mask[y, w - 1] = True
+            q.append((y, w - 1))
+    while q:
+        y, x = q.popleft()
+        if y > 0 and cand[y - 1, x] and not bg_mask[y - 1, x]:
+            bg_mask[y - 1, x] = True
+            q.append((y - 1, x))
+        if y + 1 < h and cand[y + 1, x] and not bg_mask[y + 1, x]:
+            bg_mask[y + 1, x] = True
+            q.append((y + 1, x))
+        if x > 0 and cand[y, x - 1] and not bg_mask[y, x - 1]:
+            bg_mask[y, x - 1] = True
+            q.append((y, x - 1))
+        if x + 1 < w and cand[y, x + 1] and not bg_mask[y, x + 1]:
+            bg_mask[y, x + 1] = True
+            q.append((y, x + 1))
+    return bg_mask
+
+
 def key_magenta(im: Image.Image, key: tuple[int, int, int] = MAGENTA, tol: int = KEY_TOL) -> Image.Image:
     arr = np.array(im.convert("RGBA"))
     rgb = arr[..., :3].astype(np.int16)
@@ -50,6 +100,10 @@ def key_magenta(im: Image.Image, key: tuple[int, int, int] = MAGENTA, tol: int =
         & (np.abs(rgb[..., 1] - key[1]) <= tol)
         & (np.abs(rgb[..., 2] - key[2]) <= tol)
     )
+    if key == MAGENTA:
+        flood = _border_flood_magenta(rgb)
+        if flood is not None:
+            hit = hit | flood
     arr[hit, 3] = 0
     # 1 px de-magenta on the remaining fringe
     if np.any(hit):

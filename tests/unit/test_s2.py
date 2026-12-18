@@ -149,3 +149,86 @@ def test_gate_empty_is_hard_fail() -> None:
     gate = score_candidate(im, describe={"object": "carrot"}, subject="carrot")
     assert gate["hard_pass"] is False
     assert "EMPTY" in gate["codes"]
+
+
+def test_explain_codes_and_failed_s2_detail(tmp_path: Path) -> None:
+    from svox.concept.gate import explain_codes
+    from svox.runtime.providers import ChatResponse
+
+    reasons = explain_codes(
+        ["BUSY_BG", "PALETTE_OVERFLOW"],
+        {"border_transparent": 0.84, "palette_count": 23},
+    )
+    assert any("背景不纯" in r and "84%" in r for r in reasons)
+    assert any("颜色过多" in r and "23" in r for r in reasons)
+
+    class _NoToolRuntime:
+        class _Cfg:
+            mode = "prod"
+
+        config = _Cfg()
+
+        def chat(self, role: str, request: object) -> ChatResponse:
+            return ChatResponse(text="好的，我先了解一下需求。", tool_calls=[])
+
+    bundle = {
+        "bundle_id": "bun_notool",
+        "route": "research_then_concept",
+        "status": "ready",
+        "intent": {"prompt": "一只胡萝卜", "seed": 42},
+        "artifacts": [],
+    }
+    res = run_s2(runtime=_NoToolRuntime(), jobs_root=tmp_path, job_id="s2-notool", bundle=bundle)
+    assert res["ok"] is False
+    assert res["status"] == "failed"
+    assert "未调用生图工具" in (res.get("detail") or "")
+    assert "好的，我先了解一下需求" in (res.get("message") or "")
+    assert len(res.get("trace") or []) == 1
+
+
+def test_key_magenta_adaptive_diffusion_bg() -> None:
+    from PIL import ImageDraw
+    from svox.concept.paint import key_magenta
+
+    # Simulate diffusion magenta background (254, 84, 252) with chunky centered prop
+    im = Image.new("RGBA", (512, 512), (254, 84, 252, 255))
+    draw = ImageDraw.Draw(im)
+    draw.rounded_rectangle((128, 128, 384, 384), radius=32, fill=(214, 154, 92, 255))
+    draw.rectangle((236, 84, 276, 140), fill=(72, 92, 80, 255))
+    keyed = key_magenta(im)
+    gate = score_candidate(keyed, describe={"object": "pumpkin", "flags": [], "viewpoint": "three_quarter"}, subject="pumpkin")
+    assert gate["hard_pass"] is True
+    assert gate["metrics"]["border_transparent"] >= 0.98
+    assert gate["metrics"]["palette_count"] <= 6
+
+    # Also handle slightly darker magenta (199, 47, 160)
+    im2 = Image.new("RGBA", (512, 512), (199, 47, 160, 255))
+    draw2 = ImageDraw.Draw(im2)
+    draw2.rounded_rectangle((128, 128, 384, 384), radius=32, fill=(232, 122, 36, 255))
+    keyed2 = key_magenta(im2)
+    gate2 = score_candidate(keyed2, describe={"object": "pumpkin", "flags": [], "viewpoint": "three_quarter"}, subject="pumpkin")
+    assert gate2["hard_pass"] is True
+    assert gate2["metrics"]["border_transparent"] >= 0.98
+
+
+def test_style_brief_honors_custom_subject_masses_colors(tmp_path: Path) -> None:
+    rt = load_runtime()
+    bundle = {
+        "bundle_id": "bun_pumpkin",
+        "route": "research_then_concept",
+        "status": "ready",
+        "intent": {"prompt": "一个南瓜", "seed": 42},
+        "artifacts": [],
+    }
+    tools = ConceptTools(runtime=rt, jobs_root=tmp_path, job_id="job-pumpkin", bundle=bundle)
+    brief = tools.style_brief(
+        subject="ribbed orange pumpkin with curved green stem",
+        masses=["squat ribbed round gourd", "short curved green stem"],
+        colors=["#E87A24", "#C45B12", "#4B7A36", "#355726"],
+        category="prop",
+    )
+    assert "ribbed orange pumpkin" in brief["prompt"]
+    assert "squat ribbed round gourd" in brief["prompt"]
+    assert "flat straps" not in brief["prompt"]
+    assert "#E87A24" in brief["prompt"]
+    assert "#8B5A2B" not in brief["prompt"]

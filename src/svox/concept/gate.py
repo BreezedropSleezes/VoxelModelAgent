@@ -30,6 +30,50 @@ HARD_CODES = frozenset(
 )
 
 
+CODE_LABELS: dict[str, str] = {
+    "EMPTY": "画布空白",
+    "SUBJECT_TOO_SMALL": "主体过小",
+    "SUBJECT_TOO_LARGE": "主体过大",
+    "CROPPED": "边缘被裁切",
+    "BUSY_BG": "背景不纯",
+    "MULTI_OBJECT": "多物体/分离块",
+    "TINY_NOISE": "散点噪点过多",
+    "PALETTE_OVERFLOW": "颜色过多",
+    "HIGH_FREQ": "高频纹理过密",
+    "PHOTO_OR_SCREENSHOT": "疑似照片/截图",
+    "TEXT": "画面含文字",
+    "WRONG_OBJECT": "主体与描述不符",
+    "IS_SHEET": "疑似多图拼版",
+    "BUILDING": "疑似建筑/房屋",
+    "PALETTE_WIDE": "色数偏多",
+    "RENDER_LIKE": "偏渲染质感",
+}
+
+
+def explain_codes(codes: list[str] | None, metrics: dict[str, Any] | None = None) -> list[str]:
+    """Return human-readable Chinese explanations for Gate B codes."""
+    m = metrics or {}
+    out: list[str] = []
+    for code in codes or []:
+        if code == "SUBJECT_TOO_SMALL" and "fg_coverage" in m:
+            out.append(f"主体过小(占比 {m['fg_coverage'] * 100:.0f}%，需 18%–80%)")
+        elif code == "SUBJECT_TOO_LARGE" and "fg_coverage" in m:
+            out.append(f"主体过大(占比 {m['fg_coverage'] * 100:.0f}%，需 18%–80%)")
+        elif code == "BUSY_BG" and "border_transparent" in m:
+            out.append(f"背景不纯(边缘透明 {m['border_transparent'] * 100:.0f}%，需 ≥98%)")
+        elif code == "MULTI_OBJECT" and "largest_component_ratio" in m:
+            out.append(f"多物体分离(最大块 {m['largest_component_ratio'] * 100:.0f}%，需 ≥85%)")
+        elif code == "TINY_NOISE" and "speckle_count" in m:
+            out.append(f"噪点过多({int(m['speckle_count'])} 处，需 ≤12)")
+        elif code == "PALETTE_OVERFLOW" and "palette_count" in m:
+            out.append(f"颜色过多({int(m['palette_count'])} 色，需 ≤16)")
+        elif code == "HIGH_FREQ" and "hf_variance" in m:
+            out.append(f"高频纹理过密({m['hf_variance']:.0f}，需 ≤600)")
+        else:
+            out.append(CODE_LABELS.get(code, code))
+    return out
+
+
 def _fg(arr: np.ndarray) -> np.ndarray:
     return arr[..., 3] >= 16
 
@@ -57,21 +101,29 @@ def _component_sizes(mask: np.ndarray) -> list[int]:
     return sizes
 
 
-def _merged_palette_count(pixels: np.ndarray) -> int:
+def _merged_palette_count(pixels: np.ndarray, *, min_ratio: float = 0.003) -> int:
     if pixels.size == 0:
         return 0
-    uniq = np.unique(pixels.reshape(-1, 3), axis=0)
+    # Bucket into 8-step RGB bins so 1-px anti-aliasing/compression fringes merge cleanly
+    quant = (pixels.reshape(-1, 3) // 8) * 8 + 4
+    uniq, counts = np.unique(quant, axis=0, return_counts=True)
     if len(uniq) <= 1:
         return int(len(uniq))
+    order = np.argsort(-counts)
+    uniq = uniq[order]
+    counts = counts[order]
+    total = int(counts.sum())
     used = np.zeros(len(uniq), dtype=bool)
     groups = 0
     for i, color in enumerate(uniq):
         if used[i]:
             continue
         de = delta_e76(uniq, np.broadcast_to(color, uniq.shape))
-        used |= de < 12
-        groups += 1
-    return groups
+        hit = (~used) & (de < 12)
+        used |= hit
+        if int(counts[hit].sum()) / max(total, 1) >= min_ratio:
+            groups += 1
+    return max(groups, 1)
 
 
 def score_candidate(im: Image.Image, *, describe: dict[str, Any] | None = None, subject: str = "") -> dict[str, Any]:
@@ -86,7 +138,7 @@ def score_candidate(im: Image.Image, *, describe: dict[str, Any] | None = None, 
         codes.append("EMPTY")
     elif coverage < 0.18:
         codes.append("SUBJECT_TOO_SMALL")
-    elif coverage > 0.62:
+    elif coverage > 0.80:
         codes.append("SUBJECT_TOO_LARGE")
 
     if fg_n:
@@ -109,8 +161,9 @@ def score_candidate(im: Image.Image, *, describe: dict[str, Any] | None = None, 
     largest_ratio = largest / max(fg_n, 1)
     if fg_n and largest_ratio < 0.85:
         codes.append("MULTI_OBJECT")
-    tiny = sum(1 for s in sizes if s < max(1, 0.002 * fg_n))
-    if tiny > 6:
+    # Ignore 1-2px keying fringe flecks (<= 8 px); only count visible detached speckles
+    tiny = sum(1 for s in sizes if 8 < s < max(9, 0.002 * fg_n))
+    if tiny > 12:
         codes.append("TINY_NOISE")
 
     palette_count = _merged_palette_count(arr[fg][:, :3]) if fg_n else 0
@@ -119,6 +172,17 @@ def score_candidate(im: Image.Image, *, describe: dict[str, Any] | None = None, 
 
     hf = 0.0
     if fg_n:
+        # Erode 2 px inward so silhouette-to-background edge jumps aren't miscounted as interior texture noise
+        inner = fg.copy()
+        for _ in range(2):
+            inner = (
+                inner
+                & np.roll(inner, 1, 0)
+                & np.roll(inner, -1, 0)
+                & np.roll(inner, 1, 1)
+                & np.roll(inner, -1, 1)
+            )
+        hf_mask = inner if np.any(inner) else fg
         lum = (
             0.299 * arr[..., 0].astype(np.float32)
             + 0.587 * arr[..., 1].astype(np.float32)
@@ -131,8 +195,8 @@ def score_candidate(im: Image.Image, *, describe: dict[str, Any] | None = None, 
             + np.roll(lum, 1, 1)
             + np.roll(lum, -1, 1)
         )
-        hf = float(np.var(lap[fg]))
-        if hf > 120:
+        hf = float(np.var(lap[hf_mask]))
+        if hf > 600:
             codes.append("HIGH_FREQ")
 
     flags = list((describe or {}).get("flags") or [])

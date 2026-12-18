@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from svox.concept.gate import explain_codes
 from svox.concept.tools import ConceptTools, ToolError
 from svox.runtime import ChatRequest, Runtime, ToolCall
 
@@ -42,11 +43,22 @@ S2_TOOLS = [
     },
     {
         "name": "style_brief",
-        "description": "Fill the painter brief. Model may only fill subject, masses, colors.",
+        "description": "Fill the painter brief. Provide the object's own concise English subject, 2-4 simple chunky masses, and 3-6 natural #RRGGBB colors.",
         "parameters": {
             "type": "object",
             "properties": {
+                "subject": {"type": "string", "description": "Concise English object name, e.g. 'ribbed orange pumpkin with green stem'"},
                 "text": {"type": "string"},
+                "masses": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "2-4 simple chunky volume descriptions for this specific object",
+                },
+                "colors": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "3-6 natural #RRGGBB hex colors for this specific object",
+                },
                 "assumption": {"type": "string"},
                 "category": {"type": "string"},
             },
@@ -95,7 +107,10 @@ SYSTEM = (
     "You are the S2 planner for HearthVox. Tools only. No pixels, no URLs in painter prompts. "
     "Independent props/items/plants/animals only. Reject buildings and official voxel assets. "
     "If ortho three-views are already present, do not paint. "
-    "Think, then call one tool (vision_describe may be parallel). "
+    "Workflow: 1) call style_brief first with the object's own English subject, 2-4 chunky masses, and 3-6 natural #RRGGBB colors; "
+    "2) call generate_concept(mode='t2i', n=4) to paint candidates; "
+    "3) if all candidates fail hard_pass and paint_rounds < 2, adjust and call generate_concept once more. "
+    "Never stop with plain text before calling generate_concept. "
     "Budget: 16 steps, 2 paint rounds of 4, 2 questions."
 )
 
@@ -193,9 +208,13 @@ def run_s2(
         {"role": "user", "content": json.dumps({"prompt": tools.prompt, "route": bundle.get("route"), "category": tools.category}, ensure_ascii=False)},
     ]
     observations: list[dict[str, Any]] = []
+    trace: list[dict[str, Any]] = []
     terminal = None
     ask_payload = None
     reject_payload = None
+    last_error: str | None = None
+    last_assistant_text: str | None = None
+    nudges = 0
 
     for step in range(MAX_STEPS):
         if runtime.config.mode == "mock":
@@ -205,10 +224,26 @@ def run_s2(
                 "planner",
                 ChatRequest(messages=messages, tools=S2_TOOLS),
             )
+            if resp.text:
+                last_assistant_text = resp.text.strip()[:300]
             if resp.tool_calls:
                 nxt = resp.tool_calls
             elif any(c.get("hard_pass") for c in tools.candidates):
                 nxt = "wait_pick"
+            elif tools.paint_rounds == 0 and nudges < 1:
+                nudges += 1
+                messages.append({"role": "assistant", "content": resp.text or ""})
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": (
+                            "不要只回复文字。请直接调用工具推进："
+                            + ("请调用 generate_concept(mode='t2i', n=4) 生成概念图。" if tools.brief else "先调用 style_brief，再调用 generate_concept(mode='t2i', n=4) 生成概念图。")
+                        ),
+                    }
+                )
+                trace.append({"step": step + 1, "tool": None, "ok": False, "note": "模型未调用工具，已提醒继续"})
+                continue
             else:
                 nxt = "failed"
         if nxt == "skip":
@@ -230,8 +265,27 @@ def run_s2(
                         raw_args = {}
                 try:
                     result = tools.dispatch(call.name, raw_args if isinstance(raw_args, dict) else {})
+                    step_ok = not (isinstance(result, dict) and result.get("ok") is False)
+                    step_err = str(result.get("error") or "") if isinstance(result, dict) else ""
                 except ToolError as exc:
                     result = {"ok": False, "error": str(exc)}
+                    step_ok = False
+                    step_err = str(exc)
+                if step_err:
+                    last_error = f"{call.name}: {step_err}"
+                trace.append(
+                    {
+                        "step": step + 1,
+                        "tool": call.name,
+                        "ok": step_ok,
+                        **({"error": step_err[:240]} if step_err else {}),
+                        **(
+                            {"candidates": len(result.get("candidates") or [])}
+                            if call.name == "generate_concept" and isinstance(result, dict) and "candidates" in result
+                            else {}
+                        ),
+                    }
+                )
                 observations.append({"tool": call.name, "result": _strip_pixels(result)})
                 messages.append({"role": "assistant", "content": json.dumps({"name": call.name, "arguments": raw_args}, ensure_ascii=False)})
                 messages.append({"role": "user", "content": json.dumps(_strip_pixels(result), ensure_ascii=False)[:4000]})
@@ -255,6 +309,7 @@ def run_s2(
     sheet = None
     if status == "skip":
         sheet = write_skip_sheet(tools)
+    detail = _s2_detail(status, tools, trace, last_error, last_assistant_text)
     payload = {
         "ok": status not in {"rejected", "failed"},
         "id": job_id,
@@ -266,14 +321,40 @@ def run_s2(
         "rejection": reject_payload,
         "concept_sheet": sheet,
         "paints": tools.paint_rounds,
-        "message": _s2_message(status, tools),
+        "message": _s2_message(status, tools, detail),
+        "detail": detail,
+        "trace": trace,
     }
     state_path = jobs_root / job_id / "s2_state.json"
     state_path.write_text(json.dumps({**payload, "bundle_id": tools.bundle_id}, ensure_ascii=False, indent=2), encoding="utf-8")
     return payload
 
 
-def _s2_message(status: str, tools: ConceptTools) -> str:
+def _s2_detail(
+    status: str,
+    tools: ConceptTools,
+    trace: list[dict[str, Any]],
+    last_error: str | None,
+    last_assistant_text: str | None,
+) -> str | None:
+    if status != "failed":
+        return None
+    if tools.candidates:
+        reasons: list[str] = []
+        for idx, cand in enumerate(tools.candidates[:4], start=1):
+            rs = cand.get("reasons") or explain_codes(cand.get("codes"), cand.get("metrics"))
+            reasons.append(f"图{idx}: {'；'.join(rs) if rs else '未通过门控'}")
+        return f"已生成 {len(tools.candidates)} 张概念图，但全部未通过硬指标门控（{' | '.join(reasons)}）。"
+    if last_error:
+        return f"未能生成概念图：{last_error}"
+    called = [t["tool"] for t in trace if t.get("tool")]
+    called_txt = " -> ".join(called) if called else "无"
+    if last_assistant_text:
+        return f"未能生成概念图：规划模型未调用生图工具（已执行：{called_txt}；模型回复：{last_assistant_text}）。"
+    return f"未能生成概念图：规划模型未调用生图工具（已执行：{called_txt}）。"
+
+
+def _s2_message(status: str, tools: ConceptTools, detail: str | None = None) -> str:
     if status == "skip":
         return "已有合格正交三视，概念图跳过。过门 C 确认后可开炉。"
     if status == "wait_pick":
@@ -284,6 +365,8 @@ def _s2_message(status: str, tools: ConceptTools) -> str:
     if status == "ask":
         return "过门 A/B 需要你选一下。"
     if status == "failed":
+        if detail:
+            return f"概念图这一轮没过门，停在 S2。{detail}"
         return "概念图这一轮没过门，停在 S2。"
     return "概念图循环结束。"
 
@@ -291,12 +374,16 @@ def _s2_message(status: str, tools: ConceptTools) -> str:
 def _public_candidate(cand: dict[str, Any], job_id: str) -> dict[str, Any]:
     del job_id
     rel = str(cand.get("path") or "").replace("\\", "/")
+    codes = cand.get("codes") or []
+    metrics = cand.get("metrics") or {}
+    reasons = cand.get("reasons") or explain_codes(codes, metrics)
     return {
         "id": cand["id"],
         "url": f"/jobs/{rel}",
         "hard_pass": cand["hard_pass"],
-        "codes": cand.get("codes") or [],
-        "metrics": cand.get("metrics") or {},
+        "codes": codes,
+        "reasons": reasons,
+        "metrics": metrics,
         "seed": cand.get("seed"),
         "score": cand.get("score"),
         "assumption": cand.get("assumption"),
