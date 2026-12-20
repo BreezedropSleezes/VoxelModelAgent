@@ -1,0 +1,75 @@
+# Multi-model presets for `scripts/enrich_case_semantics.py`.
+# NEVER put plaintext API keys in this file; reference environment variable names only.
+schema: svox.vlm_semantic_presets.v1
+
+default_preset: custom
+
+# Fixed cross-category pilot set (20 cases) used when `--pilot` is passed so
+# different vision models can be compared apples-to-apples.
+pilot_quota:
+  food: 6
+  plants: 5
+  furniture: 5
+  humans_hair: 4
+
+presets:
+  dashscope_qwen:
+    provider: openai
+    base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    model: qwen3.7-plus
+    api_key_env: DASHSCOPE_API_KEY
+    timeout_s: 45
+    note: 阿里云百炼 DashScope (OpenAI 兼容)
+
+  openai_gpt:
+    provider: openai
+    base_url: https://selenapi.com/v1
+    model: gpt-6.3-astra
+    api_key_env: CUSTOM_OPENAI_API_KEY
+    max_tokens: 4096
+    reasoning_effort: medium
+    timeout_s: 90
+    note: OpenAI 兼容视觉模型（默认中等思考强度 medium）
+
+  gemini_compat:
+    provider: openai
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    model: gemini-2.5-flash
+    api_key_env: GEMINI_API_KEY
+    timeout_s: 45
+    note: Google Gemini (OpenAI 兼容端点)
+
+  deepseek_v4_flash:
+    provider: anthropic
+    base_url: https://api.deepseek.com/anthropic/v1
+    model: deepseek-v4-flash
+    api_key_env: ANTHROPIC_API_KEY
+    timeout_s: 45
+    note: DeepSeek V4 Flash 视觉模型（经由 Anthropic 兼容端点）
+
+  anthropic_claude:
+    provider: anthropic
+    base_url: https://api.anthropic.com/v1
+    model: claude-sonnet-4-20250514
+    api_key_env: ANTHROPIC_API_KEY
+    timeout_s: 60
+    note: Anthropic Claude 原生 Messages API（需官方 ANTHROPIC_API_KEY，勿与 DeepSeek base_url 混用）
+
+  ollama_local:
+    provider: openai
+    base_url: http://127.0.0.1:11434/v1
+    model: qwen2.5vl:7b
+    api_key_env: OLLAMA_API_KEY
+    require_api_key: false
+    timeout_s: 90
+    note: 本地 Ollama 视觉模型（无需 API Key）
+
+  custom:
+    provider: openai
+    base_url: "https://selenapi.com/v1"
+    model: "gemini-helium"
+    api_key_env: VLM_API_KEY
+    max_tokens: 4096
+    reasoning_effort: medium
+    timeout_s: 90
+    note: 自定义 OpenAI 兼容或 Anthropic 接口（用 VLM_BASE_URL / VLM_MODEL / VLM_API_KEY 或命令行覆盖）
