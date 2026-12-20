@@ -12,7 +12,7 @@ def write_qb(vol: VoxelVolume, path: str | Path, name: str = "Object") -> None:
     """
     QB layout matching Stonehearth-style refs we inspected:
       version=0x0101, colorFormat=0 (RGBA), zAxisOrientation=1,
-      compressed=0, visibilityMaskEncoded=1, numMatrices=1
+      compressed=0, visibilityMaskEncoded=0, numMatrices=1
       name as uint8 length + ascii; size uint32×3; pos int32×3; then RGBA voxels in X,Y,Z order.
     """
     sx, sy, sz = vol.size
@@ -30,7 +30,7 @@ def write_qb(vol: VoxelVolume, path: str | Path, name: str = "Object") -> None:
             0,  # RGBA
             1,  # z axis orientation
             0,  # uncompressed
-            1,  # visibility mask encoded
+            0,  # visibility mask encoded (alpha is alpha, not a vis bitfield)
             1,  # one matrix
         )
     )
@@ -48,9 +48,7 @@ def write_qb(vol: VoxelVolume, path: str | Path, name: str = "Object") -> None:
                 if a == 0:
                     voxel_blob.extend((0, 0, 0, 0))
                 else:
-                    # visibility bit in alpha high bit when visibilityMaskEncoded=1
-                    vis_a = 255 if a else 0
-                    voxel_blob.extend((r, g, b, vis_a))
+                    voxel_blob.extend((r, g, b, 255))
 
     parts.append(bytes(voxel_blob))
     path = Path(path)

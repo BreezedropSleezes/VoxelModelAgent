@@ -20,9 +20,21 @@ FORBIDDEN_THEMES = frozenset(
     }
 )
 
-ALLOWED_CATEGORIES = frozenset({"prop", "item", "plant", "animal"})
+ALLOWED_CATEGORIES = frozenset({"prop", "item", "plant", "animal", "unknown"})
 ALLOWED_BACKENDS = frozenset({"procedural", "image_p1", "image_p2", "auto"})
 ALLOWED_FORMATS = frozenset({"vox", "qb", "glb", "gltf"})
+
+
+@dataclass
+class JobImages:
+    """Orthographic views used by the image backends."""
+
+    front: str
+    side: str
+    top: str
+
+    def to_dict(self) -> dict[str, str]:
+        return {"front": self.front, "side": self.side, "top": self.top}
 
 
 @dataclass
@@ -34,6 +46,7 @@ class JobParams:
     symmetry: bool = False
     backend: str = "procedural"
     palette: list[tuple[int, int, int]] | None = None
+    palette_size: int = 8
 
 
 @dataclass
@@ -47,6 +60,7 @@ class JobSpec:
     seed: int = 42
     text: str | None = None
     image: str | None = None
+    images: JobImages | None = None
     likeness_required: bool = False
     params: JobParams = field(default_factory=JobParams)
     export: JobExport = field(default_factory=JobExport)
@@ -58,6 +72,7 @@ class JobSpec:
             "seed": self.seed,
             "text": self.text,
             "image": self.image,
+            "images": self.images.to_dict() if self.images else None,
             "likeness_required": self.likeness_required,
             "params": {
                 "category": self.params.category,
@@ -67,6 +82,7 @@ class JobSpec:
                 "symmetry": self.params.symmetry,
                 "backend": self.params.backend,
                 "palette": [list(c) for c in self.params.palette] if self.params.palette else None,
+                "palette_size": self.params.palette_size,
             },
             "export": {"formats": list(self.export.formats)},
         }

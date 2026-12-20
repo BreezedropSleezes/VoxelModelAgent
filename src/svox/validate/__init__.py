@@ -42,6 +42,10 @@ def validate(vol: VoxelVolume, job: JobSpec, written: dict[str, Path] | None = N
     if job.params.theme in {"cottage", "house", "tavern", "building"}:
         errors.append("building theme leaked into validate")
 
+    iou = vol.meta.get("silhouette_iou")
+    if iou is not None and float(iou) < 0.90:
+        errors.append(f"silhouette IoU {float(iou):.3f} < 0.90 (gate D)")
+
     if written:
         for key, path in written.items():
             if key == "meta":

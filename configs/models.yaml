@@ -1,0 +1,63 @@
+# Pinned model roles. Secrets stay in the environment, never here.
+schema: hearthvox.models/v1
+mode_default: mock
+
+roles:
+  planner:
+    provider: openai
+    model: gpt-5.2-2025-12-11
+    api: responses
+    reasoning_effort: none
+    verbosity: low
+    timeout_s: 30
+    secret: OPENAI_API_KEY
+  vision:
+    provider: openai
+    model: gpt-5.2-2025-12-11
+    api: responses
+    timeout_s: 30
+    secret: OPENAI_API_KEY
+  painter:
+    provider: recraft
+    model: recraftv4_1
+    size: "1024x1024"
+    image_format: png
+    response_format: b64_json
+    timeout_s: 60
+    secret: RECRAFT_API_TOKEN
+  painter_flat:
+    provider: recraft
+    model: recraftv4_1_utility
+    timeout_s: 60
+    secret: RECRAFT_API_TOKEN
+  painter_fast:
+    provider: openai
+    model: gpt-image-2.6-flare
+    quality: medium
+    background: opaque
+    timeout_s: 60
+    secret: OPENAI_API_KEY
+  search:
+    provider: brave
+    timeout_s: 8
+    secret: BRAVE_API_KEY
+    optional: true
+  segment:
+    provider: fal
+    model: fal-ai/birefnet
+    timeout_s: 60
+    secret: FAL_KEY
+  ortho_mesh:
+    provider: fal
+    model: fal-ai/trellis-2
+    timeout_s: 180
+    secret: FAL_KEY
+  ortho_mesh_fb:
+    provider: fal
+    model: fal-ai/hunyuan3d/v2
+    timeout_s: 180
+    secret: FAL_KEY
+  identity:
+    provider: local
+    model: facebook/dinov2-base
+    optional: true

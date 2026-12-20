@@ -8,11 +8,8 @@ import sys
 from pathlib import Path
 
 from svox import __version__
-from svox.export import export_all
-from svox.generate import generate
 from svox.normalize import load_manifest, normalize_job
-from svox.stylize import stylize
-from svox.validate import validate
+from svox.pipeline import execute
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -30,10 +27,18 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument("--out", "-o", type=str, required=True, help="output directory")
     run.add_argument("--id", type=str, help="job id / output stem")
     run.add_argument("--backend", type=str, default=None)
+    run.add_argument("--front", type=str, help="orthographic front view image")
+    run.add_argument("--side", type=str, help="orthographic side view image")
+    run.add_argument("--top", type=str, help="orthographic top view image")
     run.add_argument("--skip-validate", action="store_true")
     run.add_argument("--json", action="store_true", help="print machine-readable result")
 
     sub.add_parser("themes", help="list built-in procedural themes")
+
+    serve = sub.add_parser("serve", help="open the voxel workshop HUD (chat + preview)")
+    serve.add_argument("--host", type=str, default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8765)
+    serve.add_argument("--out", type=str, default="out/web-jobs", help="job output directory")
     return p
 
 
@@ -60,34 +65,33 @@ def cmd_run(args: argparse.Namespace) -> int:
         formats=formats,
         backend=args.backend,
         job_id=args.id,
+        image_front=args.front,
+        image_side=args.side,
+        image_top=args.top,
+        base_dir=None if args.manifest else Path.cwd(),
     )
 
-    vol = generate(job)
-    vol = stylize(vol, job)
-    written = export_all(vol, job, args.out)
-    report = validate(vol, job, written)
-
-    result = {
-        "job": job.to_dict(),
-        "filled": vol.count_filled(),
-        "size": list(vol.size),
-        "outputs": {k: str(v) for k, v in written.items()},
-        "validate": {"ok": report.ok, "errors": report.errors, "warnings": report.warnings},
-    }
+    result = execute(job, args.out)
+    report = result["validate"]
+    written = result["outputs"]
 
     if args.json:
         print(json.dumps(result, indent=2))
     else:
-        print(f"job={job.id} theme={job.params.theme} seed={job.seed} filled={vol.count_filled()} size={vol.size}")
+        print(
+            f"job={job.id} backend={job.params.backend} theme={job.params.theme} "
+            f"seed={job.seed} filled={result['filled']} size={tuple(result['size'])}"
+        )
         for k, v in written.items():
-            print(f"  {k}: {v} ({v.stat().st_size} bytes)")
-        for w in report.warnings:
+            path = Path(v)
+            print(f"  {k}: {path} ({path.stat().st_size} bytes)")
+        for w in report["warnings"]:
             print(f"  warning: {w}")
-        if not report.ok:
-            for e in report.errors:
+        if not report["ok"]:
+            for e in report["errors"]:
                 print(f"  error: {e}", file=sys.stderr)
 
-    if not args.skip_validate and not report.ok:
+    if not args.skip_validate and not report["ok"]:
         return 1
     return 0
 
@@ -99,8 +103,28 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_themes()
     if args.cmd == "run":
         return cmd_run(args)
+    if args.cmd == "serve":
+        return cmd_serve(args)
     parser.error(f"unknown command {args.cmd}")
     return 2
+
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    from svox.serve import run_server
+
+    host = args.host
+    port = int(args.port)
+    httpd = run_server(host=host, port=port, jobs_root=Path(args.out))
+    url = f"http://{host}:{port}/"
+    print(f"炉素工坊 {url}", flush=True)
+    print("Ctrl+C 结束", flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nbye")
+    finally:
+        httpd.server_close()
+    return 0
 
 
 if __name__ == "__main__":

@@ -1,13 +1,16 @@
-"""Style constraints: palette quantize, denoise, blockiness."""
+"""Style constraints: Wu quantize, enclosed fill, denoise, silhouette lock."""
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, deque
 
 import numpy as np
 
 from svox.job import JobSpec
+from svox.stylize.wu import rare_slots, wu_palette
 from svox.volume import RGBA, VoxelVolume
+
+NEIGHBORS = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 
 
 def _quantize_color(rgb: tuple[int, int, int], palette: list[tuple[int, int, int]]) -> tuple[int, int, int]:
@@ -22,16 +25,105 @@ def _quantize_color(rgb: tuple[int, int, int], palette: list[tuple[int, int, int
     return best
 
 
+def fill_enclosed_cavities(vol: VoxelVolume) -> int:
+    """Fill empty voxels not 6-connected to the array boundary. Returns count filled."""
+    sx, sy, sz = vol.size
+    occ = vol.occupied_mask()
+    reachable = np.zeros((sx, sy, sz), dtype=bool)
+    q: deque[tuple[int, int, int]] = deque()
+
+    def try_push(x: int, y: int, z: int) -> None:
+        if 0 <= x < sx and 0 <= y < sy and 0 <= z < sz and (not occ[x, y, z]) and (not reachable[x, y, z]):
+            reachable[x, y, z] = True
+            q.append((x, y, z))
+
+    for y in range(sy):
+        for z in range(sz):
+            try_push(0, y, z)
+            try_push(sx - 1, y, z)
+    for x in range(sx):
+        for z in range(sz):
+            try_push(x, 0, z)
+            try_push(x, sy - 1, z)
+        for y in range(sy):
+            try_push(x, y, 0)
+            try_push(x, y, sz - 1)
+
+    while q:
+        x, y, z = q.popleft()
+        for dx, dy, dz in NEIGHBORS:
+            try_push(x + dx, y + dy, z + dz)
+
+    enclosed = (~occ) & (~reachable)
+    filled = int(np.count_nonzero(enclosed))
+    if filled:
+        vol.voxels[enclosed] = (0, 0, 0, 255)
+    return filled
+
+
+def _neighbor_majority_rgb(vol: VoxelVolume, x: int, y: int, z: int) -> tuple[int, int, int] | None:
+    sx, sy, sz = vol.size
+    votes: Counter[tuple[int, int, int]] = Counter()
+    for dx, dy, dz in NEIGHBORS:
+        nx, ny, nz = x + dx, y + dy, z + dz
+        if 0 <= nx < sx and 0 <= ny < sy and 0 <= nz < sz:
+            r, g, b, a = (int(v) for v in vol.voxels[nx, ny, nz])
+            if a > 0 and (r, g, b) != (0, 0, 0):
+                votes[(r, g, b)] += 1
+    if not votes:
+        return None
+    return votes.most_common(1)[0][0]
+
+
+def color_unseen_interior(vol: VoxelVolume, shell_mask: np.ndarray | None) -> int:
+    """Paint occupied voxels that were not a first-hit using neighbor majority."""
+    occ = vol.occupied_mask()
+    if shell_mask is None:
+        colored = occ & np.any(vol.voxels[..., :3] != 0, axis=-1)
+    else:
+        colored = shell_mask & occ
+    pending = occ & ~colored
+    changed = 0
+    # iterate a few times so color propagates inward
+    for _ in range(max(vol.size)):
+        xs, ys, zs = np.nonzero(pending)
+        if xs.size == 0:
+            break
+        progressed = False
+        for x, y, z in zip(xs.tolist(), ys.tolist(), zs.tolist()):
+            rgb = _neighbor_majority_rgb(vol, x, y, z)
+            if rgb is None:
+                continue
+            r, g, b = rgb
+            vol.voxels[x, y, z] = (r, g, b, 255)
+            pending[x, y, z] = False
+            changed += 1
+            progressed = True
+        if not progressed:
+            break
+    # leftover: copy any remaining from a global mode
+    leftover = np.nonzero(pending)
+    if leftover[0].size:
+        colors = vol.voxels[occ & ~pending][:, :3]
+        if colors.size:
+            uniq, counts = np.unique(colors, axis=0, return_counts=True)
+            fill = tuple(int(c) for c in uniq[int(np.argmax(counts))])
+            for x, y, z in zip(leftover[0].tolist(), leftover[1].tolist(), leftover[2].tolist()):
+                vol.voxels[x, y, z, 0] = fill[0]
+                vol.voxels[x, y, z, 1] = fill[1]
+                vol.voxels[x, y, z, 2] = fill[2]
+                changed += 1
+    return changed
+
+
 def _remove_lonely(vol: VoxelVolume, min_neighbors: int = 1) -> int:
-    """Clear voxels with too few occupied 6-neighbors (pepper noise)."""
     mask = vol.occupied_mask()
     sx, sy, sz = vol.size
     removed = 0
-    # single pass is enough for MVP
     coords = list(zip(*np.nonzero(mask)))
     for x, y, z in coords:
         n = 0
-        for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+        for dx, dy, dz in NEIGHBORS:
             nx, ny, nz = x + dx, y + dy, z + dz
             if 0 <= nx < sx and 0 <= ny < sy and 0 <= nz < sz and mask[nx, ny, nz]:
                 n += 1
@@ -41,10 +133,104 @@ def _remove_lonely(vol: VoxelVolume, min_neighbors: int = 1) -> int:
     return removed
 
 
+def _drop_small_components(vol: VoxelVolume, min_size: int) -> int:
+    if min_size <= 1:
+        return 0
+    mask = vol.occupied_mask()
+    sx, sy, sz = vol.size
+    seen = np.zeros_like(mask, dtype=bool)
+    removed = 0
+    xs, ys, zs = np.nonzero(mask)
+    for x0, y0, z0 in zip(xs.tolist(), ys.tolist(), zs.tolist()):
+        if seen[x0, y0, z0]:
+            continue
+        q = deque([(x0, y0, z0)])
+        seen[x0, y0, z0] = True
+        cells = [(x0, y0, z0)]
+        while q:
+            x, y, z = q.popleft()
+            for dx, dy, dz in NEIGHBORS:
+                nx, ny, nz = x + dx, y + dy, z + dz
+                if 0 <= nx < sx and 0 <= ny < sy and 0 <= nz < sz and mask[nx, ny, nz] and not seen[nx, ny, nz]:
+                    seen[nx, ny, nz] = True
+                    q.append((nx, ny, nz))
+                    cells.append((nx, ny, nz))
+        if len(cells) < min_size:
+            for x, y, z in cells:
+                vol.voxels[x, y, z] = (0, 0, 0, 0)
+                removed += 1
+    return removed
+
+
+def lock_silhouette(vol: VoxelVolume, maps) -> int:
+    """If a source occupancy ray lost all coverage, restore the first empty voxel on that ray."""
+    from svox.views import ViewMaps
+
+    if not isinstance(maps, ViewMaps):
+        return 0
+    occ = vol.occupied_mask()
+    restored = 0
+    sx, sy, sz = vol.size
+
+    def paint(x: int, y: int, z: int, rgb: np.ndarray) -> None:
+        nonlocal restored
+        if occ[x, y, z]:
+            return
+        r, g, b = (int(c) for c in rgb)
+        vol.voxels[x, y, z] = (r, g, b, 255)
+        occ[x, y, z] = True
+        restored += 1
+
+    for x in range(sx):
+        for y in range(sy):
+            if maps.front_occ[x, y] and not occ[x, y, :].any():
+                paint(x, y, 0, maps.front_rgb[x, y])
+        for z in range(sz):
+            if maps.top_occ[x, z] and not occ[x, :, z].any():
+                paint(x, sy - 1, z, maps.top_rgb[x, z])
+    for z in range(sz):
+        for y in range(sy):
+            if maps.side_occ[z, y] and not occ[:, y, z].any():
+                paint(sx - 1, y, z, maps.side_rgb[z, y])
+    return restored
+
+
+def _shell_pixels(vol: VoxelVolume, shell_mask: np.ndarray | None) -> np.ndarray:
+    occ = vol.occupied_mask()
+    if shell_mask is None:
+        mask = occ
+    else:
+        mask = occ & shell_mask
+    if not np.any(mask):
+        mask = occ
+    if not np.any(mask):
+        return np.zeros((0, 3), dtype=np.uint8)
+    return vol.voxels[mask][:, :3]
+
+
+def _palette_for(vol: VoxelVolume, job: JobSpec, shell_mask: np.ndarray | None) -> tuple[list[tuple[int, int, int]], str]:
+    if job.params.backend != "image_p1" and job.params.palette:
+        return list(job.params.palette), "job"
+    k = int(getattr(job.params, "palette_size", 8) or 8)
+    k = max(4, min(16, k))
+    pix = _shell_pixels(vol, shell_mask)
+    pal = wu_palette(pix, k)
+    pal = rare_slots(pix, pal, max_extra=2)
+    return pal, "wu"
+
+
 def stylize(vol: VoxelVolume, job: JobSpec) -> VoxelVolume:
     out = vol.clone()
-    palette = job.params.palette or [(128, 128, 128)]
-    # Quantize occupied voxels to job palette (theme/asset colors — not a global warm-earth map)
+    shell_mask = out.meta.get("shell_mask")
+    if isinstance(shell_mask, np.ndarray):
+        shell_mask = shell_mask.copy()
+    else:
+        shell_mask = None
+
+    filled_interior = fill_enclosed_cavities(out)
+    interior_colored = color_unseen_interior(out, shell_mask)
+
+    palette, algo = _palette_for(out, job, shell_mask)
     xs, ys, zs = np.nonzero(out.occupied_mask())
     for x, y, z in zip(xs.tolist(), ys.tolist(), zs.tolist()):
         r, g, b, a = (int(v) for v in out.voxels[x, y, z])
@@ -52,21 +238,43 @@ def stylize(vol: VoxelVolume, job: JobSpec) -> VoxelVolume:
         out.voxels[x, y, z] = (qr, qg, qb, a)
 
     removed = _remove_lonely(out, min_neighbors=1)
-    # Drop tiny components? skip for MVP if volume already small
+    longest = max(out.size)
+    min_comp = 2 if longest <= 16 else 4
+    dropped = _drop_small_components(out, min_comp)
+
+    maps = out.meta.get("view_maps")
+    restored = lock_silhouette(out, maps) if maps is not None else 0
+    iou = None
+    if maps is not None:
+        from svox.views import silhouette_iou
+
+        iou = float(silhouette_iou(out, maps))
 
     counts: Counter[RGBA] = Counter()
     for *_, rgba in out.iter_filled():
         counts[rgba] += 1
 
     out.meta = dict(vol.meta)
+    out.meta.pop("view_maps", None)
+    out.meta.pop("shell_mask", None)
     out.meta.update(
         {
             "stylize": {
                 "palette_size": len(palette),
+                "palette_algo": algo,
                 "removed_lonely": removed,
+                "dropped_components": dropped,
+                "filled_interior": filled_interior,
+                "interior_colored": interior_colored,
+                "silhouette_restored": restored,
                 "filled": out.count_filled(),
                 "unique_colors": len(counts),
-            }
+            },
+            "palette": [list(c) for c in palette],
         }
     )
+    if iou is not None:
+        out.meta["silhouette_iou"] = iou
+    if job.params.palette is None and algo == "wu":
+        job.params.palette = palette
     return out
