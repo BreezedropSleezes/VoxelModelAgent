@@ -5,6 +5,9 @@ const logEl = document.getElementById("log");
 const form = document.getElementById("chat-form");
 const textEl = document.getElementById("prompt");
 const seedEl = document.getElementById("seed");
+const voxelResEl = document.getElementById("voxel-res");
+const openLocalBtn = document.getElementById("btn-open-local");
+const localGlbInput = document.getElementById("local-glb-input");
 const forgeBtn = document.getElementById("btn-forge");
 const gateBtn = document.getElementById("btn-gate-c");
 const attachInput = document.getElementById("attach");
@@ -23,6 +26,10 @@ const s3Status = document.getElementById("s3-status");
 const s3Views = document.getElementById("s3-views");
 const s3RetryBtn = document.getElementById("btn-s3-retry");
 const s3ConfirmBtn = document.getElementById("btn-s3-confirm");
+const stageTabsEl = document.getElementById("stage-tabs");
+const tabS2 = document.getElementById("tab-s2");
+const tabS3 = document.getElementById("tab-s3");
+const tabS4 = document.getElementById("tab-s4");
 const cfgBtn = document.getElementById("btn-config");
 const cfgDot = document.getElementById("cfg-dot");
 const cfgModal = document.getElementById("cfg-modal");
@@ -309,17 +316,60 @@ function formatCandMetrics(metrics) {
   return parts.join(" · ");
 }
 
+let stageReady = { s2: false, s3: false, s4: false };
+let activeStage = null;
+
+function syncStageTabs() {
+  if (!stageTabsEl) return;
+  const anyReady = stageReady.s2 || stageReady.s3 || stageReady.s4;
+  stageTabsEl.classList.toggle("hide", !anyReady);
+  const map = { s2: tabS2, s3: tabS3, s4: tabS4 };
+  for (const [k, btn] of Object.entries(map)) {
+    if (!btn) continue;
+    btn.disabled = !stageReady[k];
+    btn.classList.toggle("active", activeStage === k);
+  }
+}
+
+function switchStage(stage) {
+  if (!stage || !stageReady[stage]) return;
+  activeStage = stage;
+  ghost.classList.add("hide");
+  gateB.classList.toggle("hide", stage !== "s2");
+  if (s3Panel) s3Panel.classList.toggle("hide", stage !== "s3");
+  syncStageTabs();
+}
+
+function resetStages() {
+  stageReady = { s2: false, s3: false, s4: false };
+  activeStage = null;
+  lastCandidates = [];
+  gateBGrid.innerHTML = "";
+  gateB.classList.add("hide");
+  if (gateBRetryBtn) gateBRetryBtn.classList.add("hide");
+  hideS3Panel();
+  syncStageTabs();
+}
+
+for (const btn of [tabS2, tabS3, tabS4]) {
+  if (btn) {
+    btn.addEventListener("click", () => switchStage(btn.dataset.stage));
+  }
+}
+
 function renderGateB(candidates, pickId, opts = {}) {
   lastCandidates = candidates || [];
   gateBGrid.innerHTML = "";
   const failed = Boolean(opts.failed);
   if (!lastCandidates.length) {
+    stageReady.s2 = false;
     gateB.classList.add("hide");
     if (gateBRetryBtn) gateBRetryBtn.classList.add("hide");
+    syncStageTabs();
     return;
   }
+  stageReady.s2 = true;
   ghost.classList.add("hide");
-  gateB.classList.remove("hide");
   const passCount = lastCandidates.filter((c) => Boolean(c.hard_pass) && c.selectable !== false).length;
   if (gateBTitle) {
     gateBTitle.textContent =
@@ -371,10 +421,20 @@ function renderGateB(candidates, pickId, opts = {}) {
     }
     gateBGrid.appendChild(card);
   }
+  switchStage("s2");
 }
 
 if (gateBRetryBtn) {
   gateBRetryBtn.addEventListener("click", () => runS2());
+}
+
+function syncRecommendedRes(val) {
+  if (!voxelResEl || val == null) return;
+  const target = String(val);
+  const hasOption = Array.from(voxelResEl.options).some((opt) => opt.value === target);
+  if (hasOption) {
+    voxelResEl.value = target;
+  }
 }
 
 async function runS2() {
@@ -391,6 +451,7 @@ async function runS2() {
     });
     const data = await res.json();
     applyHud(data);
+    syncRecommendedRes(data.recommended_res);
     const kind = data.ok ? "ok" : "err";
     pushMsg(data.message || data.error || "概念图循环结束。", kind);
     if (!data.ok && data.detail && (!data.message || !data.message.includes(data.detail))) {
@@ -416,6 +477,7 @@ async function pickConcept(pickId) {
     const data = await res.json();
     if (!res.ok || data.ok === false) throw new Error(data.error || "点选失败");
     applyHud(data);
+    syncRecommendedRes(data.recommended_res);
     pushMsg(data.message || "外观锁了。", "ok");
     renderGateB(lastCandidates, data.pick_id);
     await runS3();
@@ -438,8 +500,8 @@ function hideS3Panel() {
 
 function showS3Loading() {
   if (!s3Panel) return;
+  stageReady.s3 = true;
   ghost.classList.add("hide");
-  s3Panel.classList.remove("hide");
   if (s3Title) s3Title.textContent = "S3 · 正在生成 3D 网格与正交三视图…";
   if (s3RetryBtn) s3RetryBtn.classList.add("hide");
   if (s3ConfirmBtn) s3ConfirmBtn.classList.add("hide");
@@ -452,12 +514,13 @@ function showS3Loading() {
     const sec = Math.floor((Date.now() - started) / 1000);
     if (s3Status) {
       s3Status.classList.remove("hide", "err");
-      s3Status.textContent = `正在调用 3D 模型生成三维网格并渲染正/侧/顶正交三视图（通常需 30–90 秒），请稍候… 已耗时 ${sec}s`;
+      s3Status.textContent = `正在调用 3D 模型生成三维网格并渲染正/侧/顶正交三视图（通常需 30–120 秒），请稍候… 已耗时 ${sec}s`;
     }
   };
   update();
   if (s3Timer) clearInterval(s3Timer);
   s3Timer = setInterval(update, 1000);
+  switchStage("s3");
 }
 
 function showS3Error(msg) {
@@ -466,7 +529,7 @@ function showS3Error(msg) {
     s3Timer = null;
   }
   if (!s3Panel) return;
-  s3Panel.classList.remove("hide");
+  stageReady.s3 = true;
   if (s3Title) s3Title.textContent = "S3 · 正交三视图生成未完成";
   if (s3Status) {
     s3Status.classList.remove("hide");
@@ -476,6 +539,7 @@ function showS3Error(msg) {
   if (s3Views) s3Views.classList.add("hide");
   if (s3RetryBtn) s3RetryBtn.classList.remove("hide");
   if (s3ConfirmBtn) s3ConfirmBtn.classList.add("hide");
+  switchStage("s3");
 }
 
 function showS3Views(views, readyForC) {
@@ -484,8 +548,8 @@ function showS3Views(views, readyForC) {
     s3Timer = null;
   }
   if (!s3Panel || !s3Views) return;
+  stageReady.s3 = true;
   ghost.classList.add("hide");
-  s3Panel.classList.remove("hide");
   if (s3Title) s3Title.textContent = "过门 C · 核对正交三视图（确认后即可开炉）";
   if (s3Status) s3Status.classList.add("hide");
   if (s3RetryBtn) s3RetryBtn.classList.remove("hide");
@@ -509,6 +573,7 @@ function showS3Views(views, readyForC) {
     s3Views.appendChild(card);
   }
   s3Views.classList.remove("hide");
+  switchStage("s3");
 }
 
 if (s3RetryBtn) {
@@ -541,7 +606,6 @@ async function runS3() {
     const msg = data.message || data.error || "三视循环结束。";
     pushMsg(msg, kind);
     if (res.ok && data.views && data.ok) {
-      renderGateB([], null);
       showS3Views(data.views, Boolean(data.can_confirm_c || data.ready_for_image_p1));
     } else {
       showS3Error(msg);
@@ -591,17 +655,18 @@ async function forge() {
   forgeBtn.disabled = true;
   pushMsg("开炉。", "user");
   try {
+    const resVal = voxelResEl ? Number(voxelResEl.value) : 24;
     const res = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: currentId }),
+      body: JSON.stringify({ id: currentId, resolution: Number.isFinite(resVal) ? resVal : 24 }),
     });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || "熔铸失败");
     applyHud(data);
-    hideS3Panel();
-    ghost.classList.add("hide");
-    await preview.loadUrl(data.glb);
+    stageReady.s4 = true;
+    switchStage("s4");
+    await preview.loadUrl(`${data.glb}${data.glb.includes("?") ? "&" : "?"}t=${Date.now()}`);
     jobPill.innerHTML = `工单 <b>${data.id}</b>`;
     statPill.innerHTML = `体素 <b>${data.filled}</b> · ${data.size.join("×")}`;
     pushMsg(`出炉。填充 ${data.filled}，网格 ${data.size.join("×")}。拖拽旋转，滚轮推近。`, "ok");
@@ -877,6 +942,27 @@ attachInput.addEventListener("change", () => {
 });
 gateBtn.addEventListener("click", () => confirmGateC());
 forgeBtn.addEventListener("click", () => forge());
+let localObjectUrl = null;
+if (openLocalBtn && localGlbInput) {
+  openLocalBtn.addEventListener("click", () => localGlbInput.click());
+  localGlbInput.addEventListener("change", async () => {
+    const file = localGlbInput.files?.[0];
+    localGlbInput.value = "";
+    if (!file) return;
+    if (localObjectUrl) URL.revokeObjectURL(localObjectUrl);
+    localObjectUrl = URL.createObjectURL(file);
+    try {
+      stageReady.s4 = true;
+      switchStage("s4");
+      ghost.classList.add("hide");
+      await preview.loadUrl(localObjectUrl);
+      pushMsg(`已加载本地 3D 模型：${file.name}（拖拽旋转，滚轮推近）`, "ok");
+    } catch (err) {
+      pushMsg(`加载本地模型失败：${err.message || err}`, "err");
+    }
+  });
+}
+
 document.getElementById("btn-reset").addEventListener("click", () => preview.reset());
 document.getElementById("btn-clear").addEventListener("click", () => {
   preview.showHearth();
@@ -890,6 +976,5 @@ document.getElementById("btn-clear").addEventListener("click", () => {
   fsmPill.classList.remove("warn");
   fsmPill.innerHTML = `状态 <b>—</b>`;
   textEl.placeholder = PLACEHOLDER_INGEST;
-  renderGateB([], null);
-  hideS3Panel();
+  resetStages();
 });

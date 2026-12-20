@@ -391,9 +391,53 @@ button:active { transform: translate(2px, 2px); }
   content: "出三视";
 }
 
+.stage-tabs {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 8;
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  background: rgba(18, 22, 27, 0.92);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 #050607;
+}
+
+.stage-tabs.hide { display: none; }
+
+.stage-tab {
+  background: #262e38;
+  color: #aeb8c4;
+  border: 2px solid #11151a;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stage-tab:hover:not(:disabled) {
+  background: #333e4b;
+  color: var(--parchment);
+}
+
+.stage-tab.active {
+  background: #3b5c4a;
+  border-color: var(--mint);
+  color: #e9fff2;
+}
+
+.stage-tab:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .gate-b {
   position: absolute;
-  inset: 12px;
+  top: 50px;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
   z-index: 4;
   display: flex;
   flex-direction: column;
@@ -519,12 +563,15 @@ button:active { transform: translate(2px, 2px); }
 
 .s3-panel {
   position: absolute;
-  inset: 12px;
+  top: 50px;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
   z-index: 5;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: rgba(18, 22, 27, 0.88);
+  background: rgba(18, 22, 27, 0.92);
   border: 3px solid var(--ink);
   padding: 12px;
   pointer-events: auto;

@@ -68,6 +68,11 @@
 
       <section class="viewport-wrap frame">
         <canvas id="view"></canvas>
+        <div class="stage-tabs hide" id="stage-tabs" role="tablist" aria-label="阶段切换">
+          <button class="stage-tab" id="tab-s2" type="button" data-stage="s2" disabled>概念图</button>
+          <button class="stage-tab" id="tab-s3" type="button" data-stage="s3" disabled>正交三视</button>
+          <button class="stage-tab" id="tab-s4" type="button" data-stage="s4" disabled>3D 成品</button>
+        </div>
         <div class="ghost" id="ghost">
           <div>
             <h2>空炉</h2>
@@ -94,6 +99,8 @@
         </div>
         <div class="viewport-chrome">
           <div class="frame">
+            <button class="btn-iron" id="btn-open-local" type="button" title="打开本地 .glb / .gltf 模型预览">打开本地 GLB</button>
+            <input id="local-glb-input" type="file" accept=".glb,.gltf" hidden />
             <button class="btn-iron" id="btn-reset" type="button">复位相机</button>
             <button class="btn-iron" id="btn-clear" type="button">清炉</button>
           </div>
@@ -118,6 +125,15 @@
       <div class="actions">
         <label class="pill">种子
           <input id="seed" type="number" value="42" style="width:64px;margin-left:8px;background:transparent;border:0;color:#efe6d4;font:inherit;" />
+        </label>
+        <label class="pill" title="最终体素网格最大边长（Stonehearth 道具推荐 24）">分辨率
+          <select id="voxel-res" style="margin-left:6px;background:#1c222a;border:0;color:#efe6d4;font:inherit;cursor:pointer;">
+            <option value="16">16³</option>
+            <option value="24" selected>24³(推荐)</option>
+            <option value="32">32³</option>
+            <option value="48">48³</option>
+            <option value="64">64³</option>
+          </select>
         </label>
         <button class="btn-iron" id="btn-example" type="button">试炼红盒子</button>
         <button class="btn-mint" id="btn-gate-c" type="button" hidden>确认三视</button>
