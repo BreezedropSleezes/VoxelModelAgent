@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 from pathlib import Path
 
+from svox.generate.mesh_voxelize import voxelize_mesh_file
 from svox.job import JobSpec
 from svox.views import carve_visual_hull, load_view_maps, palette_from_maps
 from svox.volume import VoxelVolume
@@ -19,8 +20,19 @@ def generate(job: JobSpec, rng: random.Random) -> VoxelVolume:
         if not path or not Path(path).is_file():
             raise ValueError(f"image_p1 missing {label} view file: {path}")
 
+    vol: VoxelVolume | None = None
+    preview_mesh = Path(images.front).parent / "preview.glb"
+    if preview_mesh.is_file() and preview_mesh.stat().st_size > 128:
+        try:
+            max_res = max(job.params.size)
+            vol = voxelize_mesh_file(preview_mesh, max_res=max_res)
+            job.params.size = vol.size
+        except Exception:
+            vol = None
+
     maps = load_view_maps(images.front, images.side, images.top, job.params.size)
-    vol = carve_visual_hull(maps)
+    if vol is None:
+        vol = carve_visual_hull(maps)
     if vol.count_filled() <= 0:
         raise ValueError("image_p1 visual hull is empty (check backgrounds and view alignment)")
 

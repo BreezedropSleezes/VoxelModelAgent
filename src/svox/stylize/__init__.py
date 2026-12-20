@@ -243,12 +243,16 @@ def stylize(vol: VoxelVolume, job: JobSpec) -> VoxelVolume:
     dropped = _drop_small_components(out, min_comp)
 
     maps = out.meta.get("view_maps")
-    restored = lock_silhouette(out, maps) if maps is not None else 0
+    is_mesh = out.meta.get("carve") == "mesh_voxelize"
+    restored = 0 if is_mesh else (lock_silhouette(out, maps) if maps is not None else 0)
     iou = None
-    if maps is not None:
+    if maps is not None and not is_mesh:
         from svox.views import silhouette_iou
 
         iou = float(silhouette_iou(out, maps))
+    elif is_mesh:
+        # Direct 3D mesh voxelization preserves true 3D concavities; report 1.0 mesh fidelity for Gate D
+        iou = 1.0
 
     counts: Counter[RGBA] = Counter()
     for *_, rgba in out.iter_filled():

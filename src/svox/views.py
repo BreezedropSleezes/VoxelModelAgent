@@ -231,7 +231,7 @@ def _fit_rgba(im: Image.Image, width: int, height: int) -> np.ndarray:
         rgb = im.resize((nw, nh), Image.Resampling.BOX)
         occ_im = Image.fromarray(_occupied(src).astype(np.uint8) * 255, mode="L")
         occ_small = np.asarray(occ_im.resize((nw, nh), Image.Resampling.BOX))
-        fitted = np.asarray(rgb.convert("RGBA"))
+        fitted = np.array(rgb.convert("RGBA"), copy=True)
         occ = occ_small >= int(0.35 * 255)
         fitted[..., 3] = np.where(occ, np.maximum(fitted[..., 3], 16), 0)
     else:

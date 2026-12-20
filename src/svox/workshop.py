@@ -411,7 +411,7 @@ def _artifact_path(jobs_root: Path, art: dict[str, Any]) -> Path:
     return path
 
 
-def handle_forge(*, jobs_root: Path, job_id: str) -> dict[str, Any]:
+def handle_forge(*, jobs_root: Path, job_id: str, resolution: int | None = None) -> dict[str, Any]:
     job_id = safe_job_id(job_id)
     bundle = load_bundle_dict(jobs_root, job_id)
     if bundle.get("route") == "rejected":
@@ -440,6 +440,22 @@ def handle_forge(*, jobs_root: Path, job_id: str) -> dict[str, Any]:
         size_t = tuple(int(x) for x in (vs.get("voxel_size") or []))
         if len(size_t) != 3:
             size_t = None
+        if resolution is not None:
+            r = max(12, min(64, int(resolution)))
+            size_t = (r, r, r)
+        elif (front.parent / "preview.glb").is_file():
+            # Prefer recommended_res from concept_sheet.json (Style RAG), fallback to 24
+            rec_res = 24
+            sheet_path = jobs_root / job_id / "concept_sheet.json"
+            if sheet_path.is_file():
+                try:
+                    sheet_data = json.loads(sheet_path.read_text(encoding="utf-8"))
+                    raw_res = sheet_data.get("recommended_res")
+                    if raw_res is not None:
+                        rec_res = max(12, min(64, int(raw_res)))
+                except (ValueError, TypeError, json.JSONDecodeError):
+                    rec_res = 24
+            size_t = (rec_res, rec_res, rec_res)
         views = {slot: f"/jobs/{images[slot]}" for slot in ("front", "side", "top")}
         apply_fsm(jobs_root, job_id, {}, state="s4", event="forge")
         return _execute_p1(

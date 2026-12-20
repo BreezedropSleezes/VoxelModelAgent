@@ -108,7 +108,13 @@ def make_handler(*, web_root: Path, jobs_root: Path, examples_root: Path) -> typ
                     payload = self._read_body_as_json()
                     if payload.get("front") or payload.get("side") or payload.get("top"):
                         raise ValueError("开炉不再直接吃槽位图，请先收件并确认三视（过门 C）")
-                    result = handle_forge(jobs_root=jobs_root, job_id=str(payload.get("id") or ""))
+                    res_val = payload.get("resolution")
+                    res_int = int(res_val) if res_val not in (None, "") else None
+                    result = handle_forge(
+                        jobs_root=jobs_root,
+                        job_id=str(payload.get("id") or ""),
+                        resolution=res_int,
+                    )
                     self._send_json(result, 200 if result.get("ok") else 400)
                     return
                 if parsed.path in {"/api/s2/run", "/api/s2"}:
