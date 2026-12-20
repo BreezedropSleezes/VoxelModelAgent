@@ -51,12 +51,12 @@ roles:
     optional: true
   ortho_mesh:
     provider: tencent_tokenhub
-    model: hy-3d-express
-    timeout_s: 180
+    model: hy-3d-3.1
+    timeout_s: 240
     secret: TENCENT_TOKENHUB_API_KEY
   ortho_mesh_fb:
     provider: tencent_tokenhub
-    model: hy-3d-3.1
+    model: hy-3d-express
     timeout_s: 180
     secret: TENCENT_TOKENHUB_API_KEY
   identity:
