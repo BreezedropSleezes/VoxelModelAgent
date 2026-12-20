@@ -66,9 +66,9 @@ def explain_codes(codes: list[str] | None, metrics: dict[str, Any] | None = None
         elif code == "TINY_NOISE" and "speckle_count" in m:
             out.append(f"噪点过多({int(m['speckle_count'])} 处，需 ≤12)")
         elif code == "PALETTE_OVERFLOW" and "palette_count" in m:
-            out.append(f"颜色过多({int(m['palette_count'])} 色，需 ≤16)")
+            out.append(f"颜色过多({int(m['palette_count'])} 色，需 ≤28)")
         elif code == "HIGH_FREQ" and "hf_variance" in m:
-            out.append(f"高频纹理过密({m['hf_variance']:.0f}，需 ≤600)")
+            out.append(f"高频纹理过密({m['hf_variance']:.0f}，需 ≤1200)")
         else:
             out.append(CODE_LABELS.get(code, code))
     return out
@@ -167,7 +167,7 @@ def score_candidate(im: Image.Image, *, describe: dict[str, Any] | None = None, 
         codes.append("TINY_NOISE")
 
     palette_count = _merged_palette_count(arr[fg][:, :3]) if fg_n else 0
-    if palette_count > 16:
+    if palette_count > 28:
         codes.append("PALETTE_OVERFLOW")
 
     hf = 0.0
@@ -196,7 +196,7 @@ def score_candidate(im: Image.Image, *, describe: dict[str, Any] | None = None, 
             + np.roll(lum, -1, 1)
         )
         hf = float(np.var(lap[hf_mask]))
-        if hf > 600:
+        if hf > 1200:
             codes.append("HIGH_FREQ")
 
     flags = list((describe or {}).get("flags") or [])

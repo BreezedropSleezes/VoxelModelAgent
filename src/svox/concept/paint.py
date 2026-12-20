@@ -44,21 +44,37 @@ def fit_square(im: Image.Image, size: int = SIZE, fill: tuple[int, int, int] = M
 
 
 def _border_flood_magenta(rgb: np.ndarray, *, tol: float = 48.0) -> np.ndarray | None:
-    """Detect uniform magenta-ish border from diffusion outputs and flood-fill from canvas edges."""
+    """Detect uniform magenta (or white-framed magenta) border and flood-fill from canvas edges."""
     h, w = rgb.shape[:2]
     if h < 4 or w < 4:
         return None
     border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]], axis=0)
     bg = np.median(border, axis=0)
-    # Must look like a magenta/pink chroma key background and be consistent along the border
-    if not (bg[0] >= 150 and bg[2] >= 140 and bg[1] <= 150 and (bg[0] - bg[1]) >= 40 and (bg[2] - bg[1]) >= 40):
+
+    is_magenta_bg = (
+        bg[0] >= 150
+        and bg[2] >= 140
+        and bg[1] <= 150
+        and (bg[0] - bg[1]) >= 40
+        and (bg[2] - bg[1]) >= 40
+    )
+    is_white_frame = bg[0] >= 220 and bg[1] >= 215 and bg[2] >= 205
+
+    if not (is_magenta_bg or is_white_frame):
         return None
+
     bdist = np.sqrt(np.sum((border - bg) ** 2, axis=-1))
     if float(np.mean(bdist <= tol)) < 0.50:
         return None
+
     dist = np.sqrt(np.sum((rgb - bg) ** 2, axis=-1))
-    magenta_tint = (rgb[..., 0] - rgb[..., 1] >= 35) & (rgb[..., 2] - rgb[..., 1] >= 35)
-    cand = (dist <= tol) | (magenta_tint & (dist <= tol * 1.5))
+    magenta_tint = (rgb[..., 0] >= 150) & (rgb[..., 2] >= 140) & (rgb[..., 0] - rgb[..., 1] >= 35) & (rgb[..., 2] - rgb[..., 1] >= 35)
+    if is_magenta_bg:
+        cand = (dist <= tol) | (magenta_tint & (dist <= tol * 1.5))
+    else:
+        # Diffusion model drew a white/cream outer frame around a magenta background:
+        # flood through the outer frame and any magenta background connected to it.
+        cand = (dist <= 36.0) | magenta_tint
     bg_mask = np.zeros((h, w), dtype=bool)
     q: deque[tuple[int, int]] = deque()
     for x in range(w):
@@ -105,15 +121,27 @@ def key_magenta(im: Image.Image, key: tuple[int, int, int] = MAGENTA, tol: int =
         if flood is not None:
             hit = hit | flood
     arr[hit, 3] = 0
-    # 1 px de-magenta on the remaining fringe
+    # 2 px de-magenta / strip magenta halo on the remaining fringe
     if np.any(hit):
-        neighbor = (
+        ring1 = (
             np.roll(hit, 1, 0) | np.roll(hit, -1, 0) | np.roll(hit, 1, 1) | np.roll(hit, -1, 1)
         ) & (~hit)
+        ring2 = (
+            np.roll(ring1, 1, 0) | np.roll(ring1, -1, 0) | np.roll(ring1, 1, 1) | np.roll(ring1, -1, 1)
+        ) & (~hit) & (~ring1)
+        fringe = ring1 | ring2
+        # Drop residual magenta/pink halo pixels right next to keyed background
+        if key == MAGENTA:
+            r_ch = arr[..., 0].astype(np.int16)
+            g_ch = arr[..., 1].astype(np.int16)
+            b_ch = arr[..., 2].astype(np.int16)
+            halo = fringe & ((r_ch - g_ch) >= 28) & ((b_ch - g_ch) >= 28) & (r_ch >= 140) & (b_ch >= 130)
+            arr[halo, 3] = 0
+            ring1 = ring1 & (~halo)
         for c, kv in enumerate(key):
             channel = arr[..., c].astype(np.int16)
-            channel[neighbor] = np.clip(channel[neighbor] + (128 - kv) // 4, 0, 255)
-            arr[neighbor, c] = channel[neighbor].astype(np.uint8)
+            channel[ring1] = np.clip(channel[ring1] + (128 - kv) // 4, 0, 255)
+            arr[ring1, c] = channel[ring1].astype(np.uint8)
     return Image.fromarray(arr)
 
 
