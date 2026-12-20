@@ -19,3 +19,4 @@ out/
 # never commit Stonehearth / uploaded reference binaries
 media/refs/
 **/refs/food/
+case_library/
