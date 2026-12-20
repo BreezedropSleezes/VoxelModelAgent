@@ -1,0 +1,3463 @@
+{
+  "schema": "svox.style_refs.v1",
+  "generated_at": "2026-12-20T03:12:30Z",
+  "palette_guidelines": {
+    "saturation_range": [
+      0.1,
+      0.68
+    ],
+    "value_range": [
+      0.11,
+      0.98
+    ],
+    "typical_colors": [
+      3,
+      12
+    ],
+    "style_notes": "Low-to-medium saturation earthy woods, muted foliage greens, warm ochre/terracotta accents, chunky flat color blocks, minimal pure black/white."
+  },
+  "categories": {
+    "animal": {
+      "count": 149,
+      "recommended_res": 24,
+      "aspect_hint": "chubby torso, oversized blocky head, stubby legs",
+      "typical_colors": [
+        6,
+        12
+      ],
+      "signature_palette": [
+        "#978D6A",
+        "#64574C",
+        "#D9CB5E",
+        "#C4D2C0",
+        "#131313",
+        "#462E28"
+      ]
+    },
+    "armor": {
+      "count": 28,
+      "recommended_res": 20,
+      "aspect_hint": "chunky modular wearable shell",
+      "typical_colors": [
+        6,
+        12
+      ],
+      "signature_palette": [
+        "#4A5872",
+        "#988B61",
+        "#31302C",
+        "#664D35",
+        "#8092A7",
+        "#BFC5CB"
+      ]
+    },
+    "character": {
+      "count": 129,
+      "recommended_res": 20,
+      "aspect_hint": "stylized chunky chibi proportions with distinct head, torso, and hair/accessory blocks",
+      "typical_colors": [
+        4,
+        12
+      ],
+      "signature_palette": [
+        "#5B6068",
+        "#B39259",
+        "#C84EC9",
+        "#D2C6AF",
+        "#2C2B21",
+        "#59402A"
+      ]
+    },
+    "food": {
+      "count": 136,
+      "recommended_res": 16,
+      "aspect_hint": "compact low-to-square (e.g. 12x10x12)",
+      "typical_colors": [
+        4,
+        11
+      ],
+      "signature_palette": [
+        "#C9B445",
+        "#D7C8B4",
+        "#43351E",
+        "#55564F",
+        "#995E32",
+        "#8F6E7C"
+      ]
+    },
+    "furniture": {
+      "count": 47,
+      "recommended_res": 20,
+      "aspect_hint": "sturdy blocky frame with thick legs",
+      "typical_colors": [
+        4,
+        10
+      ],
+      "signature_palette": [
+        "#947838",
+        "#C1AD70",
+        "#40311F",
+        "#5B533A",
+        "#57756E",
+        "#2C79C5"
+      ]
+    },
+    "plant": {
+      "count": 147,
+      "recommended_res": 16,
+      "aspect_hint": "vertical or squat organic (e.g. 16x22x16)",
+      "typical_colors": [
+        3,
+        6
+      ],
+      "signature_palette": [
+        "#BC883E",
+        "#547A6F",
+        "#AAAF94",
+        "#E2E1EC",
+        "#2C4735",
+        "#565C38"
+      ]
+    },
+    "prop": {
+      "count": 272,
+      "recommended_res": 16,
+      "aspect_hint": "chunky readable silhouette (e.g. 20x20x20)",
+      "typical_colors": [
+        3,
+        12
+      ],
+      "signature_palette": [
+        "#5D5B73",
+        "#A99863",
+        "#2F302A",
+        "#704F2D",
+        "#5FA1C4",
+        "#D7CBC7"
+      ]
+    },
+    "tool": {
+      "count": 36,
+      "recommended_res": 24,
+      "aspect_hint": "thick readable shaft and oversized blocky head",
+      "typical_colors": [
+        4,
+        10
+      ],
+      "signature_palette": [
+        "#D0CBAD",
+        "#4F5A68",
+        "#A09046",
+        "#7C8794",
+        "#312E22",
+        "#604125"
+      ]
+    }
+  },
+  "archetypes": [
+    {
+      "id": "arch_animal_01",
+      "category": "animal",
+      "tags": [
+        "monsters",
+        "wolf",
+        "动物",
+        "skeleton",
+        "骷髅",
+        "怪物",
+        "str",
+        "self",
+        "unit",
+        "info",
+        "custom",
+        "name",
+        "undead"
+      ],
+      "size_xyz": [
+        11,
+        14,
+        29
+      ],
+      "recommended_res": 32,
+      "color_count": 9,
+      "palette_hex": [
+        "#6F7B7A",
+        "#36C0FF",
+        "#9DA4A4",
+        "#B0BDBC",
+        "#D4DDDC",
+        "#FFFFFF"
+      ],
+      "mass_pattern": [
+        "rightFrontLeg2 0 block",
+        "rightFrontPaw 0 block",
+        "rightFrontLeg1 0 block",
+        "rightBackLeg3 block",
+        "rightBackPaw 2 block",
+        "rightBackLeg1 3 block"
+      ]
+    },
+    {
+      "id": "arch_animal_02",
+      "category": "animal",
+      "tags": [
+        "monsters",
+        "zombie",
+        "僵尸",
+        "怪物",
+        "male",
+        "str",
+        "self",
+        "unit",
+        "info",
+        "custom",
+        "name",
+        "undead"
+      ],
+      "size_xyz": [
+        19,
+        17,
+        10
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#6D715E",
+        "#88927A",
+        "#A7A18C",
+        "#F2D5A1",
+        "#403A31",
+        "#682020"
+      ],
+      "mass_pattern": [
+        "pelvis block",
+        "rightFoot block",
+        "leftFoot block",
+        "rightShoulder block",
+        "leftShoulder block",
+        "rightHand block"
+      ]
+    },
+    {
+      "id": "arch_animal_03",
+      "category": "animal",
+      "tags": [
+        "monsters",
+        "goblin",
+        "哥布林",
+        "怪物",
+        "str",
+        "self",
+        "unit",
+        "info",
+        "custom",
+        "name",
+        "goblins"
+      ],
+      "size_xyz": [
+        27,
+        25,
+        12
+      ],
+      "recommended_res": 28,
+      "color_count": 12,
+      "palette_hex": [
+        "#737851",
+        "#888B60",
+        "#9C9F69",
+        "#E5DAA8",
+        "#4C3332",
+        "#5A5741"
+      ],
+      "mass_pattern": [
+        "rightShoulder block",
+        "rightFoot block",
+        "rightEar block",
+        "jaw block",
+        "leftFoot block",
+        "rightFinger11 block"
+      ]
+    },
+    {
+      "id": "arch_animal_04",
+      "category": "animal",
+      "tags": [
+        "rabbit",
+        "兔子",
+        "动物",
+        "statue",
+        "an",
+        "ancient",
+        "monument",
+        "stone",
+        "石头",
+        "石块",
+        "矿石"
+      ],
+      "size_xyz": [
+        19,
+        34,
+        16
+      ],
+      "recommended_res": 40,
+      "color_count": 9,
+      "palette_hex": [
+        "#6C7478",
+        "#2D5342",
+        "#9DA6AB",
+        "#ADB6BB",
+        "#565D60",
+        "#5C7863"
+      ],
+      "mass_pattern": [
+        "head 1 block"
+      ]
+    },
+    {
+      "id": "arch_animal_05",
+      "category": "animal",
+      "tags": [
+        "monsters",
+        "kobold",
+        "elite",
+        "archer",
+        "outfit",
+        "服装",
+        "衣服",
+        "套装",
+        "kobolds",
+        "outfits"
+      ],
+      "size_xyz": [
+        17,
+        35,
+        16
+      ],
+      "recommended_res": 40,
+      "color_count": 12,
+      "palette_hex": [
+        "#AB9B4F",
+        "#BBB4A0",
+        "#4C6F6D",
+        "#625B4D",
+        "#74705E",
+        "#8C824B"
+      ],
+      "mass_pattern": [
+        "head block",
+        "torso block",
+        "pelvis block"
+      ]
+    },
+    {
+      "id": "arch_animal_06",
+      "category": "animal",
+      "tags": [
+        "monsters",
+        "kobold",
+        "archer",
+        "general",
+        "outfit",
+        "服装",
+        "衣服",
+        "套装",
+        "kobolds",
+        "outfits"
+      ],
+      "size_xyz": [
+        17,
+        39,
+        16
+      ],
+      "recommended_res": 40,
+      "color_count": 12,
+      "palette_hex": [
+        "#AB9C4F",
+        "#BBB4A0",
+        "#90407D",
+        "#414436",
+        "#69315C",
+        "#5F5F50"
+      ],
+      "mass_pattern": [
+        "head block",
+        "torso block",
+        "pelvis 4 block"
+      ]
+    },
+    {
+      "id": "arch_animal_07",
+      "category": "animal",
+      "tags": [
+        "monsters",
+        "goblin",
+        "哥布林",
+        "怪物",
+        "body",
+        "身体",
+        "躯干",
+        "角色",
+        "desert",
+        "goblins"
+      ],
+      "size_xyz": [
+        25,
+        25,
+        12
+      ],
+      "recommended_res": 28,
+      "color_count": 12,
+      "palette_hex": [
+        "#7A563E",
+        "#C3B373",
+        "#CBBE84",
+        "#888B60",
+        "#000000",
+        "#4B3528"
+      ],
+      "mass_pattern": [
+        "rightShoulder block",
+        "rightFoot block",
+        "rightEar block",
+        "jaw block",
+        "leftFoot block",
+        "rightFinger11 block"
+      ]
+    },
+    {
+      "id": "arch_animal_08",
+      "category": "animal",
+      "tags": [
+        "monsters",
+        "elite",
+        "bling",
+        "hat",
+        "kobold",
+        "trophy",
+        "resource",
+        "gold",
+        "loot",
+        "kobolds"
+      ],
+      "size_xyz": [
+        9,
+        8,
+        9
+      ],
+      "recommended_res": 16,
+      "color_count": 11,
+      "palette_hex": [
+        "#B9A95A",
+        "#827B62",
+        "#A7974B",
+        "#395453",
+        "#4E5542",
+        "#6F6C5C"
+      ],
+      "mass_pattern": [
+        "head 9 block"
+      ]
+    },
+    {
+      "id": "arch_animal_09",
+      "category": "animal",
+      "tags": [
+        "monsters",
+        "mountains",
+        "flute",
+        "mountain",
+        "lullabye",
+        "trophy",
+        "goblins",
+        "goblin",
+        "哥布林",
+        "怪物"
+      ],
+      "size_xyz": [
+        8,
+        10,
+        3
+      ],
+      "recommended_res": 16,
+      "color_count": 9,
+      "palette_hex": [
+        "#771C29",
+        "#4A2121",
+        "#573A00",
+        "#6E4D09",
+        "#AFAF95",
+        "#C7C7AE"
+      ],
+      "mass_pattern": [
+        "Cuboid 0 block"
+      ]
+    },
+    {
+      "id": "arch_animal_10",
+      "category": "animal",
+      "tags": [
+        "monsters",
+        "goblin",
+        "哥布林",
+        "怪物",
+        "boss",
+        "banner",
+        "旗帜",
+        "挂旗",
+        "装饰",
+        "goblins"
+      ],
+      "size_xyz": [
+        27,
+        45,
+        4
+      ],
+      "recommended_res": 48,
+      "color_count": 7,
+      "palette_hex": [
+        "#362F23",
+        "#BDB49A",
+        "#DCD7C6",
+        "#7B1B1E",
+        "#56472F",
+        "#948D75"
+      ],
+      "mass_pattern": [
+        "chunky monsters body",
+        "flat local color regions"
+      ]
+    },
+    {
+      "id": "arch_animal_11",
+      "category": "animal",
+      "tags": [
+        "monsters",
+        "stoneling",
+        "desert",
+        "forest",
+        "little",
+        "stone",
+        "石头",
+        "石块",
+        "矿石",
+        "golem"
+      ],
+      "size_xyz": [
+        19,
+        16,
+        10
+      ],
+      "recommended_res": 20,
+      "color_count": 6,
+      "palette_hex": [
+        "#8D8468",
+        "#24292E",
+        "#9B9378",
+        "#7F775D",
+        "#A0987E",
+        "#FFE449"
+      ],
+      "mass_pattern": [
+        "rightFoot 7 block",
+        "leftThumb1 13 block",
+        "pelvis 4 block",
+        "torso 6 block",
+        "leftThumb1 14 block",
+        "leftFoot 7 block"
+      ]
+    },
+    {
+      "id": "arch_animal_12",
+      "category": "animal",
+      "tags": [
+        "monsters",
+        "wolf",
+        "动物",
+        "collar",
+        "forest",
+        "armor",
+        "护甲",
+        "盔甲",
+        "防具"
+      ],
+      "size_xyz": [
+        17,
+        10,
+        15
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#5274B8",
+        "#91845F",
+        "#AFA179",
+        "#363022",
+        "#103263",
+        "#33548F"
+      ],
+      "mass_pattern": [
+        "hat 7 block"
+      ]
+    },
+    {
+      "id": "arch_armor_01",
+      "category": "armor",
+      "tags": [
+        "armor",
+        "wooden",
+        "shield",
+        "盾牌",
+        "防具",
+        "rough",
+        "buckler",
+        "wood",
+        "木头",
+        "原木",
+        "木材",
+        "护甲",
+        "盔甲",
+        "light"
+      ],
+      "size_xyz": [
+        8,
+        10,
+        10
+      ],
+      "recommended_res": 16,
+      "color_count": 7,
+      "palette_hex": [
+        "#433521",
+        "#4D4C49",
+        "#352F27",
+        "#372B19",
+        "#5A5855",
+        "#817D75"
+      ],
+      "mass_pattern": [
+        "shield block"
+      ]
+    },
+    {
+      "id": "arch_armor_02",
+      "category": "armor",
+      "tags": [
+        "armor",
+        "leather",
+        "helmet",
+        "头盔",
+        "防具",
+        "skull",
+        "cap",
+        "护甲",
+        "盔甲",
+        "light",
+        "equipment",
+        "head",
+        "头部",
+        "角色"
+      ],
+      "size_xyz": [
+        17,
+        10,
+        15
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#AFA179",
+        "#537099",
+        "#91845F",
+        "#353126",
+        "#4F4830",
+        "#645A3E"
+      ],
+      "mass_pattern": [
+        "hat 7 block"
+      ]
+    },
+    {
+      "id": "arch_armor_03",
+      "category": "armor",
+      "tags": [
+        "armor",
+        "cloth",
+        "布料",
+        "织物",
+        "padded",
+        "vest",
+        "护甲",
+        "盔甲",
+        "防具",
+        "light",
+        "ascendancy",
+        "made",
+        "rc",
+        "equipment"
+      ],
+      "size_xyz": [
+        19,
+        19,
+        10
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#A29882",
+        "#CDCBC5",
+        "#2E3C4F",
+        "#463F33",
+        "#201B13",
+        "#2E2920"
+      ],
+      "mass_pattern": [
+        "rightThumb1 6 block",
+        "rightFinger11 6 block",
+        "rightFinger21 6 block",
+        "rightFinger31 6 block",
+        "leftThumb1 6 block",
+        "leftFinger11 6 block"
+      ]
+    },
+    {
+      "id": "arch_armor_04",
+      "category": "armor",
+      "tags": [
+        "armor",
+        "steel",
+        "helmet",
+        "头盔",
+        "防具",
+        "plate",
+        "helm",
+        "护甲",
+        "盔甲",
+        "heavy",
+        "equipment",
+        "head",
+        "头部",
+        "角色"
+      ],
+      "size_xyz": [
+        19,
+        22,
+        24
+      ],
+      "recommended_res": 24,
+      "color_count": 12,
+      "palette_hex": [
+        "#C7D5E9",
+        "#41515E",
+        "#7F8D9F",
+        "#A1AEC1",
+        "#383A3B",
+        "#76403D"
+      ],
+      "mass_pattern": [
+        "hat 19 block"
+      ]
+    },
+    {
+      "id": "arch_armor_05",
+      "category": "armor",
+      "tags": [
+        "armor",
+        "iron",
+        "helm",
+        "头盔",
+        "防具",
+        "护甲",
+        "盔甲",
+        "helmet",
+        "heavy",
+        "equipment",
+        "head",
+        "头部",
+        "角色"
+      ],
+      "size_xyz": [
+        19,
+        16,
+        18
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#666E73",
+        "#87949A",
+        "#565451",
+        "#3E5676",
+        "#B9B8AF",
+        "#E0DFD9"
+      ],
+      "mass_pattern": [
+        "hat 14 block"
+      ]
+    },
+    {
+      "id": "arch_armor_06",
+      "category": "armor",
+      "tags": [
+        "armor",
+        "cloth",
+        "布料",
+        "织物",
+        "padded",
+        "helmet",
+        "头盔",
+        "防具",
+        "护甲",
+        "盔甲",
+        "light",
+        "equipment"
+      ],
+      "size_xyz": [
+        17,
+        10,
+        15
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#9C9C91",
+        "#CCCAC2",
+        "#6D6452",
+        "#817765",
+        "#3D5473",
+        "#4D6A92"
+      ],
+      "mass_pattern": [
+        "hat block"
+      ]
+    },
+    {
+      "id": "arch_armor_07",
+      "category": "armor",
+      "tags": [
+        "armor",
+        "bronze",
+        "helm",
+        "头盔",
+        "防具",
+        "iron",
+        "护甲",
+        "盔甲",
+        "helmet",
+        "heavy",
+        "equipment"
+      ],
+      "size_xyz": [
+        19,
+        16,
+        18
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#B18235",
+        "#88622D",
+        "#374960",
+        "#496385",
+        "#564630",
+        "#615139"
+      ],
+      "mass_pattern": [
+        "hat 9 block"
+      ]
+    },
+    {
+      "id": "arch_armor_08",
+      "category": "armor",
+      "tags": [
+        "armor",
+        "knights",
+        "shield",
+        "盾牌",
+        "防具",
+        "knight",
+        "metal",
+        "护甲",
+        "盔甲",
+        "heavy",
+        "equipment"
+      ],
+      "size_xyz": [
+        8,
+        10,
+        12
+      ],
+      "recommended_res": 16,
+      "color_count": 8,
+      "palette_hex": [
+        "#4F4F4E",
+        "#252423",
+        "#4B5258",
+        "#352F27",
+        "#424140",
+        "#646B72"
+      ],
+      "mass_pattern": [
+        "shield block"
+      ]
+    },
+    {
+      "id": "arch_armor_09",
+      "category": "armor",
+      "tags": [
+        "armor",
+        "simple",
+        "quiver",
+        "spiky",
+        "leather",
+        "护甲",
+        "盔甲",
+        "防具",
+        "weapons",
+        "light",
+        "equipment"
+      ],
+      "size_xyz": [
+        16,
+        17,
+        5
+      ],
+      "recommended_res": 20,
+      "color_count": 8,
+      "palette_hex": [
+        "#473B29",
+        "#16130E",
+        "#58462B",
+        "#5F563B",
+        "#2B333A",
+        "#374957"
+      ],
+      "mass_pattern": [
+        "torso block"
+      ]
+    },
+    {
+      "id": "arch_armor_10",
+      "category": "armor",
+      "tags": [
+        "armor",
+        "iron",
+        "circlet",
+        "护甲",
+        "盔甲",
+        "防具",
+        "light",
+        "equipment",
+        "head",
+        "头部",
+        "角色"
+      ],
+      "size_xyz": [
+        17,
+        5,
+        17
+      ],
+      "recommended_res": 20,
+      "color_count": 5,
+      "palette_hex": [
+        "#424140",
+        "#4F4F4E",
+        "#646B72",
+        "#2F6027",
+        "#4A7F41"
+      ],
+      "mass_pattern": [
+        "hat block"
+      ]
+    },
+    {
+      "id": "arch_armor_11",
+      "category": "armor",
+      "tags": [
+        "armor",
+        "steel",
+        "mail",
+        "full",
+        "platemail",
+        "护甲",
+        "盔甲",
+        "防具",
+        "heavy",
+        "equipment"
+      ],
+      "size_xyz": [
+        21,
+        19,
+        11
+      ],
+      "recommended_res": 24,
+      "color_count": 12,
+      "palette_hex": [
+        "#242524",
+        "#596A7B",
+        "#75403E",
+        "#8698AC",
+        "#CED3D9",
+        "#423E39"
+      ],
+      "mass_pattern": [
+        "rightThumb1 9 block",
+        "rightFinger21 9 block",
+        "rightFinger31 9 block",
+        "leftThumb1 9 block",
+        "leftFinger11 9 block",
+        "leftFinger21 9 block"
+      ]
+    },
+    {
+      "id": "arch_armor_12",
+      "category": "armor",
+      "tags": [
+        "armor",
+        "silver",
+        "helmet",
+        "头盔",
+        "防具",
+        "steel",
+        "护甲",
+        "盔甲",
+        "heavy",
+        "equipment"
+      ],
+      "size_xyz": [
+        19,
+        22,
+        24
+      ],
+      "recommended_res": 24,
+      "color_count": 12,
+      "palette_hex": [
+        "#828F9F",
+        "#4B545E",
+        "#76403D",
+        "#252B2E",
+        "#2D3338",
+        "#9BA8B6"
+      ],
+      "mass_pattern": [
+        "hat block"
+      ]
+    },
+    {
+      "id": "arch_character_01",
+      "category": "character",
+      "tags": [
+        "job_worker",
+        "winter",
+        "worker",
+        "outfit",
+        "服装",
+        "衣服",
+        "套装",
+        "cloth",
+        "布料",
+        "织物",
+        "ascendancy",
+        "made",
+        "equipment"
+      ],
+      "size_xyz": [
+        19,
+        19,
+        12
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#682629",
+        "#665942",
+        "#BBB493",
+        "#D6D2BA",
+        "#22543C",
+        "#2F683F"
+      ],
+      "mass_pattern": [
+        "rightArm block",
+        "rightShoulder block",
+        "leftShoulder block",
+        "pelvis block",
+        "rightFoot block",
+        "leftFoot block"
+      ]
+    },
+    {
+      "id": "arch_character_02",
+      "category": "character",
+      "tags": [
+        "job_archer",
+        "archer",
+        "hood",
+        "兜帽",
+        "帽子",
+        "cloak",
+        "outfit",
+        "服装",
+        "衣服",
+        "套装",
+        "head",
+        "头部",
+        "角色"
+      ],
+      "size_xyz": [
+        17,
+        16,
+        16
+      ],
+      "recommended_res": 20,
+      "color_count": 7,
+      "palette_hex": [
+        "#2C5251",
+        "#284B4A",
+        "#345B5A",
+        "#262523",
+        "#406D6C",
+        "#4F4940"
+      ],
+      "mass_pattern": [
+        "hat 125 block"
+      ]
+    },
+    {
+      "id": "arch_character_03",
+      "category": "character",
+      "tags": [
+        "job_worker",
+        "worker",
+        "outfit",
+        "服装",
+        "衣服",
+        "套装",
+        "cloth",
+        "布料",
+        "织物",
+        "ascendancy",
+        "made",
+        "equipment"
+      ],
+      "size_xyz": [
+        19,
+        19,
+        10
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#D9AA1C",
+        "#CBCDCC",
+        "#4C8438",
+        "#2B241A",
+        "#3A5038",
+        "#5F5645"
+      ],
+      "mass_pattern": [
+        "rightArm block",
+        "rightShoulder block",
+        "leftShoulder block",
+        "pelvis block",
+        "rightFoot block",
+        "leftFoot block"
+      ]
+    },
+    {
+      "id": "arch_character_04",
+      "category": "character",
+      "tags": [
+        "job_knight",
+        "knight",
+        "outfit",
+        "服装",
+        "衣服",
+        "套装",
+        "armor",
+        "护甲",
+        "盔甲",
+        "防具"
+      ],
+      "size_xyz": [
+        21,
+        19,
+        11
+      ],
+      "recommended_res": 24,
+      "color_count": 12,
+      "palette_hex": [
+        "#1D2022",
+        "#B6C2CE",
+        "#4C5560",
+        "#75403D",
+        "#1D437C",
+        "#3C3D3C"
+      ],
+      "mass_pattern": [
+        "rightThumb1 42 block",
+        "rightFinger21 42 block",
+        "rightFinger31 42 block",
+        "leftThumb1 50 block",
+        "leftFinger11 50 block",
+        "leftFinger21 50 block"
+      ]
+    },
+    {
+      "id": "arch_character_05",
+      "category": "character",
+      "tags": [
+        "job_knight",
+        "knight",
+        "helm",
+        "头盔",
+        "防具",
+        "iron",
+        "armor",
+        "护甲",
+        "盔甲",
+        "heavy"
+      ],
+      "size_xyz": [
+        19,
+        22,
+        24
+      ],
+      "recommended_res": 24,
+      "color_count": 10,
+      "palette_hex": [
+        "#313436",
+        "#5C2626",
+        "#762F2F",
+        "#494846",
+        "#9E9C95",
+        "#BBB9B2"
+      ],
+      "mass_pattern": [
+        "hat 2 block"
+      ]
+    },
+    {
+      "id": "arch_character_06",
+      "category": "character",
+      "tags": [
+        "job_engineer",
+        "engineer",
+        "helm",
+        "头盔",
+        "防具",
+        "safety",
+        "goggles",
+        "eyes",
+        "眼睛",
+        "角色"
+      ],
+      "size_xyz": [
+        17,
+        6,
+        17
+      ],
+      "recommended_res": 20,
+      "color_count": 9,
+      "palette_hex": [
+        "#414447",
+        "#535C63",
+        "#667078",
+        "#758490",
+        "#896144",
+        "#956746"
+      ],
+      "mass_pattern": [
+        "hat 128 block"
+      ]
+    },
+    {
+      "id": "arch_character_07",
+      "category": "character",
+      "tags": [
+        "job_engineer",
+        "engineer",
+        "outfit",
+        "服装",
+        "衣服",
+        "套装",
+        "cloth",
+        "布料",
+        "织物"
+      ],
+      "size_xyz": [
+        19,
+        19,
+        11
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#C5CDD8",
+        "#3D3325",
+        "#565041",
+        "#C07A48",
+        "#A7AFBB",
+        "#DAA965"
+      ],
+      "mass_pattern": [
+        "rightArm 124 block",
+        "rightShoulder 141 block",
+        "rightFoot 146 block",
+        "leftFoot 146 block",
+        "torso 139 block",
+        "leftArm 124 block"
+      ]
+    },
+    {
+      "id": "arch_character_08",
+      "category": "character",
+      "tags": [
+        "job_herbalist",
+        "herbalist",
+        "outfit",
+        "服装",
+        "衣服",
+        "套装",
+        "cloth",
+        "布料",
+        "织物"
+      ],
+      "size_xyz": [
+        19,
+        30,
+        13
+      ],
+      "recommended_res": 32,
+      "color_count": 12,
+      "palette_hex": [
+        "#B8B7B4",
+        "#2A241A",
+        "#453D2F",
+        "#969583",
+        "#544D3D",
+        "#6C6452"
+      ],
+      "mass_pattern": [
+        "pelvis 125 block",
+        "rightShoulder 127 block",
+        "leftShoulder 126 block",
+        "rightArm 112 block",
+        "leftArm 112 block",
+        "torso 126 block"
+      ]
+    },
+    {
+      "id": "arch_character_09",
+      "category": "character",
+      "tags": [
+        "npc",
+        "herald",
+        "untz",
+        "excellent",
+        "male",
+        "goblin",
+        "哥布林",
+        "怪物"
+      ],
+      "size_xyz": [
+        25,
+        28,
+        15
+      ],
+      "recommended_res": 28,
+      "color_count": 12,
+      "palette_hex": [
+        "#738C69",
+        "#B9AE97",
+        "#637857",
+        "#6A6D70",
+        "#343128",
+        "#4A3B2E"
+      ],
+      "mass_pattern": [
+        "head block",
+        "jaw block",
+        "rightEar block",
+        "leftEar block",
+        "pelvis block",
+        "torso block"
+      ]
+    },
+    {
+      "id": "arch_character_10",
+      "category": "character",
+      "tags": [
+        "job_archer",
+        "archer",
+        "outfit",
+        "服装",
+        "衣服",
+        "套装",
+        "padded",
+        "vest"
+      ],
+      "size_xyz": [
+        21,
+        19,
+        12
+      ],
+      "recommended_res": 24,
+      "color_count": 12,
+      "palette_hex": [
+        "#CBCDCE",
+        "#2E5352",
+        "#3F6E6E",
+        "#5E553D",
+        "#75684A",
+        "#2E2823"
+      ],
+      "mass_pattern": [
+        "rightThumb1 39 block",
+        "rightFinger11 39 block",
+        "rightFinger21 39 block",
+        "rightFinger31 39 block",
+        "leftThumb1 47 block",
+        "leftFinger11 47 block"
+      ]
+    },
+    {
+      "id": "arch_character_11",
+      "category": "character",
+      "tags": [
+        "job_architect",
+        "architect",
+        "outfit",
+        "服装",
+        "衣服",
+        "套装",
+        "carpenter",
+        "overalls"
+      ],
+      "size_xyz": [
+        19,
+        19,
+        10
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#7B3333",
+        "#2F4C78",
+        "#3E659F",
+        "#413623",
+        "#5F5038",
+        "#D4B130"
+      ],
+      "mass_pattern": [
+        "rightArm block",
+        "rightShoulder block",
+        "leftShoulder block",
+        "leftArm block",
+        "rightFoot block",
+        "leftFoot block"
+      ]
+    },
+    {
+      "id": "arch_character_12",
+      "category": "character",
+      "tags": [
+        "job_blacksmith",
+        "blacksmith",
+        "hammer",
+        "锤子",
+        "铁锤",
+        "工具",
+        "talisman",
+        "tool"
+      ],
+      "size_xyz": [
+        4,
+        10,
+        10
+      ],
+      "recommended_res": 16,
+      "color_count": 6,
+      "palette_hex": [
+        "#6F757D",
+        "#485059",
+        "#C0AA46",
+        "#3D301E",
+        "#312718",
+        "#5D636A"
+      ],
+      "mass_pattern": [
+        "Matrix 20 block"
+      ]
+    },
+    {
+      "id": "arch_food_01",
+      "category": "food",
+      "tags": [
+        "food",
+        "pie",
+        "馅饼",
+        "甜点",
+        "berry",
+        "浆果",
+        "果子",
+        "水果",
+        "sweet",
+        "container",
+        "prepared",
+        "dessert",
+        "baked",
+        "refined"
+      ],
+      "size_xyz": [
+        10,
+        5,
+        10
+      ],
+      "recommended_res": 16,
+      "color_count": 6,
+      "palette_hex": [
+        "#616363",
+        "#4F2A7A",
+        "#4C4F4F",
+        "#9A783C",
+        "#826740",
+        "#3F2959"
+      ],
+      "mass_pattern": [
+        "berry pie block"
+      ]
+    },
+    {
+      "id": "arch_food_02",
+      "category": "food",
+      "tags": [
+        "food",
+        "heirbloom",
+        "basket",
+        "篮子",
+        "木篮",
+        "菜篮",
+        "fruit",
+        "container",
+        "raw",
+        "vegetable",
+        "turnip",
+        "芜青",
+        "萝卜",
+        "蔬菜"
+      ],
+      "size_xyz": [
+        10,
+        10,
+        9
+      ],
+      "recommended_res": 16,
+      "color_count": 12,
+      "palette_hex": [
+        "#517F66",
+        "#58472B",
+        "#A13043",
+        "#C54056",
+        "#7D693E",
+        "#8E7641"
+      ],
+      "mass_pattern": [
+        "berry basket block"
+      ]
+    },
+    {
+      "id": "arch_food_03",
+      "category": "food",
+      "tags": [
+        "food",
+        "amazing",
+        "corn",
+        "玉米",
+        "蔬菜",
+        "basket",
+        "篮子",
+        "木篮",
+        "菜篮",
+        "maize",
+        "resource",
+        "vegetable",
+        "container",
+        "vegetarian"
+      ],
+      "size_xyz": [
+        10,
+        9,
+        9
+      ],
+      "recommended_res": 16,
+      "color_count": 10,
+      "palette_hex": [
+        "#8FAD56",
+        "#C6BB68",
+        "#E7EA87",
+        "#667B3F",
+        "#80673E",
+        "#8E7641"
+      ],
+      "mass_pattern": [
+        "berry basket block"
+      ]
+    },
+    {
+      "id": "arch_food_04",
+      "category": "food",
+      "tags": [
+        "food",
+        "cake",
+        "蛋糕",
+        "甜点",
+        "berry",
+        "浆果",
+        "果子",
+        "水果",
+        "simple",
+        "container",
+        "prepared",
+        "dessert",
+        "baked",
+        "refined"
+      ],
+      "size_xyz": [
+        10,
+        9,
+        8
+      ],
+      "recommended_res": 16,
+      "color_count": 7,
+      "palette_hex": [
+        "#E7E2E9",
+        "#E8DFEA",
+        "#A273BD",
+        "#783B9B",
+        "#C391DF",
+        "#B986D6"
+      ],
+      "mass_pattern": [
+        "Matrix 247 block"
+      ]
+    },
+    {
+      "id": "arch_food_05",
+      "category": "food",
+      "tags": [
+        "food",
+        "carrot",
+        "胡萝卜",
+        "萝卜",
+        "蔬菜",
+        "basket",
+        "篮子",
+        "木篮",
+        "菜篮",
+        "carrots",
+        "container",
+        "raw",
+        "vegetable",
+        "vegetarian"
+      ],
+      "size_xyz": [
+        10,
+        10,
+        9
+      ],
+      "recommended_res": 16,
+      "color_count": 10,
+      "palette_hex": [
+        "#DE7B0A",
+        "#57492A",
+        "#824704",
+        "#5A7422",
+        "#80673E",
+        "#8E7641"
+      ],
+      "mass_pattern": [
+        "berry basket block"
+      ]
+    },
+    {
+      "id": "arch_food_06",
+      "category": "food",
+      "tags": [
+        "food",
+        "turnip",
+        "芜青",
+        "萝卜",
+        "蔬菜",
+        "basket",
+        "篮子",
+        "木篮",
+        "菜篮",
+        "turnips",
+        "container",
+        "raw",
+        "vegetable",
+        "vegetarian"
+      ],
+      "size_xyz": [
+        10,
+        10,
+        9
+      ],
+      "recommended_res": 16,
+      "color_count": 10,
+      "palette_hex": [
+        "#734A7D",
+        "#58472B",
+        "#3A6831",
+        "#488D31",
+        "#E7EA87",
+        "#F1F1F1"
+      ],
+      "mass_pattern": [
+        "berry basket block"
+      ]
+    },
+    {
+      "id": "arch_food_07",
+      "category": "food",
+      "tags": [
+        "food",
+        "flat",
+        "bread",
+        "面包",
+        "食物",
+        "container",
+        "prepared",
+        "baked",
+        "refined",
+        "vegetarian",
+        "corn",
+        "玉米",
+        "蔬菜"
+      ],
+      "size_xyz": [
+        10,
+        5,
+        7
+      ],
+      "recommended_res": 16,
+      "color_count": 3,
+      "palette_hex": [
+        "#826740",
+        "#71562F",
+        "#CAAB66"
+      ],
+      "mass_pattern": [
+        "peasant bread block"
+      ]
+    },
+    {
+      "id": "arch_food_08",
+      "category": "food",
+      "tags": [
+        "food",
+        "corn",
+        "玉米",
+        "蔬菜",
+        "basket",
+        "篮子",
+        "木篮",
+        "菜篮",
+        "container",
+        "raw",
+        "vegetarian",
+        "vegetable"
+      ],
+      "size_xyz": [
+        10,
+        9,
+        9
+      ],
+      "recommended_res": 16,
+      "color_count": 9,
+      "palette_hex": [
+        "#516B1F",
+        "#688630",
+        "#80673E",
+        "#8E7641",
+        "#58472B",
+        "#612F7F"
+      ],
+      "mass_pattern": [
+        "berry basket block"
+      ]
+    },
+    {
+      "id": "arch_food_09",
+      "category": "food",
+      "tags": [
+        "food",
+        "golden",
+        "gourd",
+        "curry",
+        "container",
+        "prepared",
+        "stew",
+        "炖菜",
+        "食物",
+        "vegetable",
+        "refined",
+        "vegetarian"
+      ],
+      "size_xyz": [
+        12,
+        6,
+        10
+      ],
+      "recommended_res": 16,
+      "color_count": 5,
+      "palette_hex": [
+        "#A28849",
+        "#592E18",
+        "#7A452A",
+        "#0C2323",
+        "#EBB63A"
+      ],
+      "mass_pattern": [
+        "golden gourd curry block"
+      ]
+    },
+    {
+      "id": "arch_food_10",
+      "category": "food",
+      "tags": [
+        "food",
+        "roast",
+        "zilla",
+        "chunk",
+        "container",
+        "prepared",
+        "meat"
+      ],
+      "size_xyz": [
+        10,
+        10,
+        6
+      ],
+      "recommended_res": 16,
+      "color_count": 12,
+      "palette_hex": [
+        "#5F3F42",
+        "#C46A52",
+        "#31353E",
+        "#40424B",
+        "#975035",
+        "#A65738"
+      ],
+      "mass_pattern": [
+        "Matrix 320 block"
+      ]
+    },
+    {
+      "id": "arch_food_11",
+      "category": "food",
+      "tags": [
+        "food",
+        "kibble",
+        "prepared"
+      ],
+      "size_xyz": [
+        20,
+        19,
+        20
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#7D6448",
+        "#E9B7B7",
+        "#5679A2",
+        "#598AC5",
+        "#B48B6B",
+        "#DDB76A"
+      ],
+      "mass_pattern": [
+        "kibble.obj block"
+      ]
+    },
+    {
+      "id": "arch_food_12",
+      "category": "food",
+      "tags": [
+        "food",
+        "donation",
+        "box"
+      ],
+      "size_xyz": [
+        22,
+        22,
+        22
+      ],
+      "recommended_res": 24,
+      "color_count": 9,
+      "palette_hex": [
+        "#5C4C33",
+        "#6E5936",
+        "#5B606A",
+        "#6D727C",
+        "#433721",
+        "#433C2F"
+      ],
+      "mass_pattern": [
+        "Cuboid block"
+      ]
+    },
+    {
+      "id": "arch_furniture_01",
+      "category": "furniture",
+      "tags": [
+        "furniture",
+        "stone",
+        "石头",
+        "石块",
+        "矿石",
+        "table",
+        "桌子",
+        "木桌",
+        "家具"
+      ],
+      "size_xyz": [
+        20,
+        12,
+        20
+      ],
+      "recommended_res": 20,
+      "color_count": 8,
+      "palette_hex": [
+        "#6A6D73",
+        "#53575D",
+        "#45494E",
+        "#72757B",
+        "#555E6A",
+        "#4D5561"
+      ],
+      "mass_pattern": [
+        "Matrix 39 block"
+      ]
+    },
+    {
+      "id": "arch_furniture_02",
+      "category": "furniture",
+      "tags": [
+        "furniture",
+        "stone",
+        "石头",
+        "石块",
+        "矿石",
+        "chair",
+        "椅子",
+        "木椅",
+        "家具"
+      ],
+      "size_xyz": [
+        13,
+        22,
+        12
+      ],
+      "recommended_res": 24,
+      "color_count": 4,
+      "palette_hex": [
+        "#5B5F64",
+        "#72757B",
+        "#45494E",
+        "#C2AF78"
+      ],
+      "mass_pattern": [
+        "Matrix 41 block"
+      ]
+    },
+    {
+      "id": "arch_furniture_03",
+      "category": "furniture",
+      "tags": [
+        "furniture",
+        "stone",
+        "石头",
+        "石块",
+        "矿石",
+        "bench",
+        "长凳",
+        "凳子",
+        "家具"
+      ],
+      "size_xyz": [
+        20,
+        13,
+        10
+      ],
+      "recommended_res": 20,
+      "color_count": 3,
+      "palette_hex": [
+        "#5B5F64",
+        "#4E5257",
+        "#72757B"
+      ],
+      "mass_pattern": [
+        "simplewoodenchairoak 2 block"
+      ]
+    },
+    {
+      "id": "arch_furniture_04",
+      "category": "furniture",
+      "tags": [
+        "furniture",
+        "stone",
+        "石头",
+        "石块",
+        "矿石",
+        "bed",
+        "木床",
+        "家具"
+      ],
+      "size_xyz": [
+        14,
+        10,
+        20
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#858585",
+        "#928254",
+        "#4D525A",
+        "#5B5F64",
+        "#A2A5A6",
+        "#C4AE6C"
+      ],
+      "mass_pattern": [
+        "mason bed 0 block"
+      ]
+    },
+    {
+      "id": "arch_furniture_05",
+      "category": "furniture",
+      "tags": [
+        "furniture",
+        "simple",
+        "wooden",
+        "chair",
+        "椅子",
+        "木椅",
+        "家具",
+        "fine"
+      ],
+      "size_xyz": [
+        13,
+        18,
+        13
+      ],
+      "recommended_res": 20,
+      "color_count": 8,
+      "palette_hex": [
+        "#493821",
+        "#3D301E",
+        "#312718",
+        "#7B5E1F",
+        "#997119",
+        "#523E21"
+      ],
+      "mass_pattern": [
+        "simplewoodenchairoak block"
+      ]
+    },
+    {
+      "id": "arch_furniture_06",
+      "category": "furniture",
+      "tags": [
+        "furniture",
+        "arch",
+        "backed",
+        "chair",
+        "椅子",
+        "木椅",
+        "家具",
+        "fine"
+      ],
+      "size_xyz": [
+        13,
+        22,
+        12
+      ],
+      "recommended_res": 24,
+      "color_count": 6,
+      "palette_hex": [
+        "#493821",
+        "#3D301E",
+        "#312718",
+        "#7B5E1F",
+        "#997119",
+        "#C2AF78"
+      ],
+      "mass_pattern": [
+        "Matrix 17 block"
+      ]
+    },
+    {
+      "id": "arch_furniture_07",
+      "category": "furniture",
+      "tags": [
+        "furniture",
+        "clay",
+        "dining",
+        "table",
+        "桌子",
+        "木桌",
+        "家具",
+        "fine"
+      ],
+      "size_xyz": [
+        20,
+        12,
+        20
+      ],
+      "recommended_res": 20,
+      "color_count": 4,
+      "palette_hex": [
+        "#A0936B",
+        "#897D59",
+        "#455B5B",
+        "#B7AA80"
+      ],
+      "mass_pattern": [
+        "Cuboid 23 block"
+      ]
+    },
+    {
+      "id": "arch_furniture_08",
+      "category": "furniture",
+      "tags": [
+        "furniture",
+        "simple",
+        "clay",
+        "chair",
+        "椅子",
+        "木椅",
+        "家具",
+        "fine"
+      ],
+      "size_xyz": [
+        13,
+        6,
+        13
+      ],
+      "recommended_res": 16,
+      "color_count": 4,
+      "palette_hex": [
+        "#897D59",
+        "#A0936B",
+        "#B7AA80",
+        "#455B5B"
+      ],
+      "mass_pattern": [
+        "Cuboid 13 block"
+      ]
+    },
+    {
+      "id": "arch_furniture_09",
+      "category": "furniture",
+      "tags": [
+        "furniture",
+        "ornate",
+        "comfy",
+        "chair",
+        "椅子",
+        "木椅",
+        "家具"
+      ],
+      "size_xyz": [
+        13,
+        21,
+        12
+      ],
+      "recommended_res": 24,
+      "color_count": 10,
+      "palette_hex": [
+        "#A42B25",
+        "#312718",
+        "#433420",
+        "#7B5E1F",
+        "#166242",
+        "#207653"
+      ],
+      "mass_pattern": [
+        "ornatecomfychair block"
+      ]
+    },
+    {
+      "id": "arch_furniture_10",
+      "category": "furniture",
+      "tags": [
+        "furniture",
+        "ornate",
+        "wooden",
+        "chair",
+        "椅子",
+        "木椅",
+        "家具"
+      ],
+      "size_xyz": [
+        13,
+        21,
+        12
+      ],
+      "recommended_res": 24,
+      "color_count": 8,
+      "palette_hex": [
+        "#3D301E",
+        "#493821",
+        "#312718",
+        "#7B5E1F",
+        "#997119",
+        "#382D1F"
+      ],
+      "mass_pattern": [
+        "ornatewoodenchair block"
+      ]
+    },
+    {
+      "id": "arch_furniture_11",
+      "category": "furniture",
+      "tags": [
+        "furniture",
+        "simple",
+        "wooden",
+        "chair",
+        "椅子",
+        "木椅",
+        "家具"
+      ],
+      "size_xyz": [
+        13,
+        16,
+        12
+      ],
+      "recommended_res": 16,
+      "color_count": 7,
+      "palette_hex": [
+        "#493821",
+        "#3D301E",
+        "#312718",
+        "#523E21",
+        "#58462B",
+        "#675130"
+      ],
+      "mass_pattern": [
+        "simplewoodenchairoak 198 block"
+      ]
+    },
+    {
+      "id": "arch_furniture_12",
+      "category": "furniture",
+      "tags": [
+        "furniture",
+        "dining",
+        "table",
+        "桌子",
+        "木桌",
+        "家具",
+        "fine"
+      ],
+      "size_xyz": [
+        20,
+        12,
+        20
+      ],
+      "recommended_res": 20,
+      "color_count": 6,
+      "palette_hex": [
+        "#493821",
+        "#3D301E",
+        "#312718",
+        "#523E21",
+        "#7B5E1F",
+        "#997119"
+      ],
+      "mass_pattern": [
+        "Matrix 2 block"
+      ]
+    },
+    {
+      "id": "arch_plant_01",
+      "category": "plant",
+      "tags": [
+        "trees",
+        "tree",
+        "树木",
+        "cactus",
+        "仙人掌",
+        "植物",
+        "seed",
+        "种子",
+        "giant",
+        "plant",
+        "resource",
+        "hard"
+      ],
+      "size_xyz": [
+        7,
+        2,
+        7
+      ],
+      "recommended_res": 16,
+      "color_count": 2,
+      "palette_hex": [
+        "#493821",
+        "#504028"
+      ],
+      "mass_pattern": [
+        "Matrix 25 block"
+      ]
+    },
+    {
+      "id": "arch_plant_02",
+      "category": "plant",
+      "tags": [
+        "plants",
+        "berry",
+        "浆果",
+        "果子",
+        "水果",
+        "bush",
+        "灌木",
+        "植物"
+      ],
+      "size_xyz": [
+        11,
+        14,
+        11
+      ],
+      "recommended_res": 16,
+      "color_count": 10,
+      "palette_hex": [
+        "#105030",
+        "#514B40",
+        "#133D28",
+        "#21312A",
+        "#285F41",
+        "#2D6D4B"
+      ],
+      "mass_pattern": [
+        "Matrix 2 block"
+      ]
+    },
+    {
+      "id": "arch_plant_03",
+      "category": "plant",
+      "tags": [
+        "plants",
+        "carrot",
+        "胡萝卜",
+        "萝卜",
+        "蔬菜",
+        "rotten",
+        "seeds",
+        "种子"
+      ],
+      "size_xyz": [
+        3,
+        9,
+        5
+      ],
+      "recommended_res": 16,
+      "color_count": 5,
+      "palette_hex": [
+        "#655747",
+        "#4B4236",
+        "#76634C",
+        "#626434",
+        "#5A5C33"
+      ],
+      "mass_pattern": [
+        "Cuboid 2 block"
+      ]
+    },
+    {
+      "id": "arch_plant_04",
+      "category": "plant",
+      "tags": [
+        "crops",
+        "cactus",
+        "仙人掌",
+        "植物",
+        "tree",
+        "树木",
+        "crop",
+        "sapling"
+      ],
+      "size_xyz": [
+        13,
+        13,
+        13
+      ],
+      "recommended_res": 16,
+      "color_count": 2,
+      "palette_hex": [
+        "#304435",
+        "#37563F"
+      ],
+      "mass_pattern": [
+        "Matrix 115 block"
+      ]
+    },
+    {
+      "id": "arch_plant_05",
+      "category": "plant",
+      "tags": [
+        "trees",
+        "sapling",
+        "cactus",
+        "仙人掌",
+        "植物",
+        "tree",
+        "树木",
+        "plant"
+      ],
+      "size_xyz": [
+        11,
+        11,
+        11
+      ],
+      "recommended_res": 16,
+      "color_count": 2,
+      "palette_hex": [
+        "#304435",
+        "#37563F"
+      ],
+      "mass_pattern": [
+        "Matrix 115 block"
+      ]
+    },
+    {
+      "id": "arch_plant_06",
+      "category": "plant",
+      "tags": [
+        "trees",
+        "sapling",
+        "oak",
+        "橡树",
+        "tree",
+        "树木",
+        "plant"
+      ],
+      "size_xyz": [
+        4,
+        6,
+        4
+      ],
+      "recommended_res": 16,
+      "color_count": 7,
+      "palette_hex": [
+        "#2A4037",
+        "#315244",
+        "#275E43",
+        "#413D37",
+        "#21312A",
+        "#4C4841"
+      ],
+      "mass_pattern": [
+        "sapling oak tree block"
+      ]
+    },
+    {
+      "id": "arch_plant_07",
+      "category": "plant",
+      "tags": [
+        "crops",
+        "wheat",
+        "小麦",
+        "麦子",
+        "作物",
+        "crop",
+        "grain"
+      ],
+      "size_xyz": [
+        8,
+        26,
+        8
+      ],
+      "recommended_res": 28,
+      "color_count": 6,
+      "palette_hex": [
+        "#BF8F24",
+        "#FFBE2F",
+        "#E7A516",
+        "#D5A640",
+        "#F0B948",
+        "#C48E21"
+      ],
+      "mass_pattern": [
+        "wheat 4 block"
+      ]
+    },
+    {
+      "id": "arch_plant_08",
+      "category": "plant",
+      "tags": [
+        "trees",
+        "large",
+        "oak",
+        "橡树",
+        "tree",
+        "树木"
+      ],
+      "size_xyz": [
+        15,
+        24,
+        15
+      ],
+      "recommended_res": 24,
+      "color_count": 6,
+      "palette_hex": [
+        "#304435",
+        "#26362A",
+        "#37563F",
+        "#5F523E",
+        "#51483A",
+        "#386243"
+      ],
+      "mass_pattern": [
+        "Matrix 7 block"
+      ]
+    },
+    {
+      "id": "arch_plant_09",
+      "category": "plant",
+      "tags": [
+        "trees",
+        "sapling",
+        "juniper",
+        "tree",
+        "树木",
+        "plant"
+      ],
+      "size_xyz": [
+        10,
+        22,
+        10
+      ],
+      "recommended_res": 24,
+      "color_count": 5,
+      "palette_hex": [
+        "#37563F",
+        "#304435",
+        "#40664A",
+        "#504028",
+        "#3D301E"
+      ],
+      "mass_pattern": [
+        "Matrix 8 block"
+      ]
+    },
+    {
+      "id": "arch_plant_10",
+      "category": "plant",
+      "tags": [
+        "trees",
+        "large",
+        "gold",
+        "juniper",
+        "tree",
+        "树木"
+      ],
+      "size_xyz": [
+        8,
+        27,
+        8
+      ],
+      "recommended_res": 28,
+      "color_count": 5,
+      "palette_hex": [
+        "#B29371",
+        "#447A53",
+        "#C4A787",
+        "#5F523E",
+        "#51483A"
+      ],
+      "mass_pattern": [
+        "Matrix 266 block"
+      ]
+    },
+    {
+      "id": "arch_plant_11",
+      "category": "plant",
+      "tags": [
+        "crops",
+        "juniper",
+        "tree",
+        "树木",
+        "crop",
+        "sapling"
+      ],
+      "size_xyz": [
+        9,
+        17,
+        9
+      ],
+      "recommended_res": 20,
+      "color_count": 4,
+      "palette_hex": [
+        "#37563F",
+        "#304435",
+        "#504028",
+        "#40664A"
+      ],
+      "mass_pattern": [
+        "Matrix 8 block"
+      ]
+    },
+    {
+      "id": "arch_plant_12",
+      "category": "plant",
+      "tags": [
+        "plants",
+        "pear",
+        "cactus",
+        "仙人掌",
+        "植物"
+      ],
+      "size_xyz": [
+        13,
+        19,
+        10
+      ],
+      "recommended_res": 20,
+      "color_count": 10,
+      "palette_hex": [
+        "#344848",
+        "#162323",
+        "#253739",
+        "#475B4F",
+        "#556860",
+        "#6A7A70"
+      ],
+      "mass_pattern": [
+        "Cuboid 28 block"
+      ]
+    },
+    {
+      "id": "arch_prop_01",
+      "category": "prop",
+      "tags": [
+        "decoration",
+        "pot",
+        "陶罐",
+        "花盆",
+        "berry",
+        "浆果",
+        "果子",
+        "水果",
+        "bush",
+        "灌木",
+        "植物",
+        "craftsman",
+        "statue"
+      ],
+      "size_xyz": [
+        13,
+        18,
+        13
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#1B3F32",
+        "#292C2A",
+        "#504028",
+        "#5A554C",
+        "#265142",
+        "#2B594A"
+      ],
+      "mass_pattern": [
+        "Cuboid 100 block"
+      ]
+    },
+    {
+      "id": "arch_prop_02",
+      "category": "prop",
+      "tags": [
+        "containers",
+        "market",
+        "shelf",
+        "架子",
+        "书架",
+        "家具",
+        "tall",
+        "ground",
+        "stone",
+        "石头",
+        "石块",
+        "矿石"
+      ],
+      "size_xyz": [
+        24,
+        32,
+        11
+      ],
+      "recommended_res": 32,
+      "color_count": 12,
+      "palette_hex": [
+        "#493821",
+        "#A18732",
+        "#6A6D73",
+        "#71747C",
+        "#52565C",
+        "#606368"
+      ],
+      "mass_pattern": [
+        "shelfTall 0 block"
+      ]
+    },
+    {
+      "id": "arch_prop_03",
+      "category": "prop",
+      "tags": [
+        "containers",
+        "market",
+        "shelf",
+        "架子",
+        "书架",
+        "家具",
+        "tall",
+        "ground",
+        "wood",
+        "木头",
+        "原木",
+        "木材"
+      ],
+      "size_xyz": [
+        20,
+        28,
+        10
+      ],
+      "recommended_res": 28,
+      "color_count": 9,
+      "palette_hex": [
+        "#194E4A",
+        "#312718",
+        "#3D301E",
+        "#155B4F",
+        "#1D5F57",
+        "#453723"
+      ],
+      "mass_pattern": [
+        "shelfTall 0 block"
+      ]
+    },
+    {
+      "id": "arch_prop_04",
+      "category": "prop",
+      "tags": [
+        "refined",
+        "thread",
+        "纱线",
+        "spool",
+        "resource",
+        "cloth",
+        "布料",
+        "织物",
+        "weaver",
+        "sheep",
+        "绵羊",
+        "动物"
+      ],
+      "size_xyz": [
+        7,
+        11,
+        7
+      ],
+      "recommended_res": 16,
+      "color_count": 5,
+      "palette_hex": [
+        "#C9BFA8",
+        "#6A5534",
+        "#EDE5D3",
+        "#312718",
+        "#5D656E"
+      ],
+      "mass_pattern": [
+        "Matrix 247 block"
+      ]
+    },
+    {
+      "id": "arch_prop_05",
+      "category": "prop",
+      "tags": [
+        "containers",
+        "input",
+        "shelf",
+        "架子",
+        "书架",
+        "家具",
+        "ground",
+        "stone",
+        "石头",
+        "石块",
+        "矿石"
+      ],
+      "size_xyz": [
+        32,
+        13,
+        10
+      ],
+      "recommended_res": 32,
+      "color_count": 12,
+      "palette_hex": [
+        "#2E343E",
+        "#3E454F",
+        "#616469",
+        "#6A6D73",
+        "#4E5257",
+        "#4E5560"
+      ],
+      "mass_pattern": [
+        "inputshelf 0 block"
+      ]
+    },
+    {
+      "id": "arch_prop_06",
+      "category": "prop",
+      "tags": [
+        "containers",
+        "input",
+        "table",
+        "桌子",
+        "木桌",
+        "家具",
+        "ground",
+        "stone",
+        "石头",
+        "石块",
+        "矿石"
+      ],
+      "size_xyz": [
+        20,
+        12,
+        20
+      ],
+      "recommended_res": 20,
+      "color_count": 12,
+      "palette_hex": [
+        "#5B5F64",
+        "#212526",
+        "#4E5257",
+        "#6A6D73",
+        "#6E737B",
+        "#757980"
+      ],
+      "mass_pattern": [
+        "inputtable block"
+      ]
+    },
+    {
+      "id": "arch_prop_07",
+      "category": "prop",
+      "tags": [
+        "containers",
+        "input",
+        "table",
+        "桌子",
+        "木桌",
+        "家具",
+        "ground",
+        "wood",
+        "木头",
+        "原木",
+        "木材"
+      ],
+      "size_xyz": [
+        20,
+        13,
+        20
+      ],
+      "recommended_res": 20,
+      "color_count": 7,
+      "palette_hex": [
+        "#493821",
+        "#3D301E",
+        "#58462B",
+        "#302717",
+        "#523E21",
+        "#2A2217"
+      ],
+      "mass_pattern": [
+        "inputtable block"
+      ]
+    },
+    {
+      "id": "arch_prop_08",
+      "category": "prop",
+      "tags": [
+        "containers",
+        "input",
+        "shelf",
+        "架子",
+        "书架",
+        "家具",
+        "ground",
+        "wood",
+        "木头",
+        "原木",
+        "木材"
+      ],
+      "size_xyz": [
+        30,
+        14,
+        9
+      ],
+      "recommended_res": 32,
+      "color_count": 5,
+      "palette_hex": [
+        "#493821",
+        "#453723",
+        "#523E21",
+        "#312718",
+        "#3D301E"
+      ],
+      "mass_pattern": [
+        "inputshelf block"
+      ]
+    },
+    {
+      "id": "arch_prop_09",
+      "category": "prop",
+      "tags": [
+        "resources",
+        "silkweed",
+        "丝草",
+        "植物",
+        "bundle",
+        "fiber",
+        "resource",
+        "plant",
+        "thread",
+        "纱线"
+      ],
+      "size_xyz": [
+        9,
+        8,
+        9
+      ],
+      "recommended_res": 16,
+      "color_count": 12,
+      "palette_hex": [
+        "#3A2E1C",
+        "#275631",
+        "#678D70",
+        "#799B8C",
+        "#377143",
+        "#5B6A6B"
+      ],
+      "mass_pattern": [
+        "Matrix 245 block"
+      ]
+    },
+    {
+      "id": "arch_prop_10",
+      "category": "prop",
+      "tags": [
+        "resources",
+        "cactus",
+        "仙人掌",
+        "植物",
+        "tulip",
+        "blue",
+        "flowers",
+        "plant",
+        "herb",
+        "resource"
+      ],
+      "size_xyz": [
+        7,
+        5,
+        7
+      ],
+      "recommended_res": 16,
+      "color_count": 8,
+      "palette_hex": [
+        "#4872C7",
+        "#7597D9",
+        "#436AB5",
+        "#C8D6F1",
+        "#89A5DA",
+        "#C6D4F3"
+      ],
+      "mass_pattern": [
+        "chunky blue tulip cactus flowers body",
+        "flat local color regions"
+      ]
+    },
+    {
+      "id": "arch_prop_11",
+      "category": "prop",
+      "tags": [
+        "decoration",
+        "stone",
+        "石头",
+        "石块",
+        "矿石",
+        "garden",
+        "lantern",
+        "灯笼",
+        "提灯",
+        "simple"
+      ],
+      "size_xyz": [
+        9,
+        15,
+        9
+      ],
+      "recommended_res": 16,
+      "color_count": 7,
+      "palette_hex": [
+        "#62656C",
+        "#6D7076",
+        "#9F956F",
+        "#53575D",
+        "#4E5257",
+        "#45494E"
+      ],
+      "mass_pattern": [
+        "stone garden lantern simple block"
+      ]
+    },
+    {
+      "id": "arch_prop_12",
+      "category": "prop",
+      "tags": [
+        "refined",
+        "legendary",
+        "gem",
+        "lucid",
+        "resource",
+        "stone",
+        "石头",
+        "石块",
+        "矿石",
+        "weaver"
+      ],
+      "size_xyz": [
+        6,
+        6,
+        4
+      ],
+      "recommended_res": 16,
+      "color_count": 3,
+      "palette_hex": [
+        "#2E6BAF",
+        "#275E9C",
+        "#447FC3"
+      ],
+      "mass_pattern": [
+        "Matrix 210 block"
+      ]
+    },
+    {
+      "id": "arch_tool_01",
+      "category": "tool",
+      "tags": [
+        "weapons",
+        "bow",
+        "武器",
+        "talisman",
+        "archer",
+        "wood",
+        "木头",
+        "原木",
+        "木材",
+        "melee",
+        "weapon",
+        "crafted",
+        "tool"
+      ],
+      "size_xyz": [
+        4,
+        10,
+        5
+      ],
+      "recommended_res": 16,
+      "color_count": 4,
+      "palette_hex": [
+        "#57452C",
+        "#BBAB74",
+        "#0D3D29",
+        "#3D301E"
+      ],
+      "mass_pattern": [
+        "Cuboid block"
+      ]
+    },
+    {
+      "id": "arch_tool_02",
+      "category": "tool",
+      "tags": [
+        "weapons",
+        "giant",
+        "bone",
+        "axe",
+        "斧头",
+        "斧子",
+        "工具",
+        "animal",
+        "part",
+        "melee",
+        "weapon",
+        "crafted"
+      ],
+      "size_xyz": [
+        7,
+        18,
+        29
+      ],
+      "recommended_res": 32,
+      "color_count": 9,
+      "palette_hex": [
+        "#232019",
+        "#45494E",
+        "#DCD7C6",
+        "#62656C",
+        "#908553",
+        "#C2BA9F"
+      ],
+      "mass_pattern": [
+        "Matrix 170 block"
+      ]
+    },
+    {
+      "id": "arch_tool_03",
+      "category": "tool",
+      "tags": [
+        "weapons",
+        "legendary",
+        "bow",
+        "武器",
+        "empire",
+        "wood",
+        "木头",
+        "原木",
+        "木材",
+        "ranged",
+        "weapon"
+      ],
+      "size_xyz": [
+        4,
+        9,
+        31
+      ],
+      "recommended_res": 32,
+      "color_count": 12,
+      "palette_hex": [
+        "#8B9BAB",
+        "#1B4678",
+        "#2B64A4",
+        "#475E78",
+        "#2B394B",
+        "#38485B"
+      ],
+      "mass_pattern": [
+        "Matrix 205 block"
+      ]
+    },
+    {
+      "id": "arch_tool_04",
+      "category": "tool",
+      "tags": [
+        "weapons",
+        "maul",
+        "lantern",
+        "灯笼",
+        "提灯",
+        "mace",
+        "metal",
+        "melee",
+        "weapon",
+        "crafted"
+      ],
+      "size_xyz": [
+        8,
+        8,
+        36
+      ],
+      "recommended_res": 40,
+      "color_count": 12,
+      "palette_hex": [
+        "#2D2D3D",
+        "#4A497E",
+        "#A78E47",
+        "#B99C4D",
+        "#614722",
+        "#6D5028"
+      ],
+      "mass_pattern": [
+        "Matrix 175 block",
+        "water 1 block"
+      ]
+    },
+    {
+      "id": "arch_tool_05",
+      "category": "tool",
+      "tags": [
+        "weapons",
+        "recurve",
+        "bow",
+        "武器",
+        "wood",
+        "木头",
+        "原木",
+        "木材",
+        "ranged",
+        "weapon"
+      ],
+      "size_xyz": [
+        4,
+        6,
+        30
+      ],
+      "recommended_res": 32,
+      "color_count": 7,
+      "palette_hex": [
+        "#57452C",
+        "#BBAB74",
+        "#16583D",
+        "#0D3D29",
+        "#3D301E",
+        "#BB9C33"
+      ],
+      "mass_pattern": [
+        "Matrix 204 block"
+      ]
+    },
+    {
+      "id": "arch_tool_06",
+      "category": "tool",
+      "tags": [
+        "weapons",
+        "wooden",
+        "sword",
+        "武器",
+        "wood",
+        "木头",
+        "原木",
+        "木材",
+        "melee",
+        "weapon"
+      ],
+      "size_xyz": [
+        5,
+        7,
+        23
+      ],
+      "recommended_res": 24,
+      "color_count": 6,
+      "palette_hex": [
+        "#5F513A",
+        "#897656",
+        "#7C6746",
+        "#312914",
+        "#2B220D",
+        "#6B5733"
+      ],
+      "mass_pattern": [
+        "Matrix 2 block"
+      ]
+    },
+    {
+      "id": "arch_tool_07",
+      "category": "tool",
+      "tags": [
+        "weapons",
+        "legendary",
+        "sword",
+        "武器",
+        "emblazoned",
+        "metal",
+        "melee",
+        "weapon",
+        "crafted"
+      ],
+      "size_xyz": [
+        3,
+        9,
+        40
+      ],
+      "recommended_res": 40,
+      "color_count": 12,
+      "palette_hex": [
+        "#8AA2E0",
+        "#B3C5F0",
+        "#A7851F",
+        "#DAB340",
+        "#364659",
+        "#4A617C"
+      ],
+      "mass_pattern": [
+        "Matrix 170 block"
+      ]
+    },
+    {
+      "id": "arch_tool_08",
+      "category": "tool",
+      "tags": [
+        "weapons",
+        "two",
+        "handed",
+        "sword",
+        "武器",
+        "metal",
+        "melee",
+        "weapon",
+        "crafted"
+      ],
+      "size_xyz": [
+        3,
+        9,
+        40
+      ],
+      "recommended_res": 40,
+      "color_count": 11,
+      "palette_hex": [
+        "#232E3A",
+        "#513D20",
+        "#65778B",
+        "#8792A0",
+        "#B1C4D9",
+        "#E4D48D"
+      ],
+      "mass_pattern": [
+        "Matrix 170 block"
+      ]
+    },
+    {
+      "id": "arch_tool_09",
+      "category": "tool",
+      "tags": [
+        "weapons",
+        "crude",
+        "metal",
+        "axe",
+        "斧头",
+        "斧子",
+        "工具",
+        "melee",
+        "weapon"
+      ],
+      "size_xyz": [
+        4,
+        12,
+        23
+      ],
+      "recommended_res": 24,
+      "color_count": 8,
+      "palette_hex": [
+        "#828F9D",
+        "#52432D",
+        "#6C7785",
+        "#A2B1C0",
+        "#C9BFA8",
+        "#A79F8A"
+      ],
+      "mass_pattern": [
+        "Matrix 316 block"
+      ]
+    },
+    {
+      "id": "arch_tool_10",
+      "category": "tool",
+      "tags": [
+        "weapons",
+        "bow",
+        "武器",
+        "wood",
+        "木头",
+        "原木",
+        "木材",
+        "ranged",
+        "weapon"
+      ],
+      "size_xyz": [
+        4,
+        8,
+        28
+      ],
+      "recommended_res": 28,
+      "color_count": 6,
+      "palette_hex": [
+        "#57452C",
+        "#BBAB74",
+        "#16583D",
+        "#0D3D29",
+        "#3D301E",
+        "#E0D2A8"
+      ],
+      "mass_pattern": [
+        "Matrix 206 block"
+      ]
+    },
+    {
+      "id": "arch_tool_11",
+      "category": "tool",
+      "tags": [
+        "weapons",
+        "giant",
+        "bone",
+        "mace",
+        "animal",
+        "part",
+        "melee",
+        "weapon",
+        "crafted"
+      ],
+      "size_xyz": [
+        9,
+        9,
+        29
+      ],
+      "recommended_res": 32,
+      "color_count": 5,
+      "palette_hex": [
+        "#413B2F",
+        "#232019",
+        "#DCD7C6",
+        "#908553",
+        "#DCAF4D"
+      ],
+      "mass_pattern": [
+        "giant bone mace equipped block"
+      ]
+    },
+    {
+      "id": "arch_tool_12",
+      "category": "tool",
+      "tags": [
+        "weapons",
+        "short",
+        "sword",
+        "武器",
+        "steel",
+        "melee",
+        "weapon",
+        "crafted"
+      ],
+      "size_xyz": [
+        3,
+        9,
+        25
+      ],
+      "recommended_res": 28,
+      "color_count": 8,
+      "palette_hex": [
+        "#222F3D",
+        "#66798E",
+        "#B1C4D9",
+        "#49361B",
+        "#594426",
+        "#8792A0"
+      ],
+      "mass_pattern": [
+        "Matrix 92 block"
+      ]
+    }
+  ]
+}

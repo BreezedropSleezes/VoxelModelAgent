@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from svox.concept.gate import explain_codes
+from svox.concept.style_refs import retrieve_style_hints
 from svox.concept.tools import ConceptTools, ToolError
 from svox.runtime import ChatRequest, Runtime, ToolCall
 
@@ -110,6 +111,8 @@ SYSTEM = (
     "Workflow: 1) call style_brief first with the object's own English subject, 2-4 chunky masses, and 3-6 natural #RRGGBB colors; "
     "2) call generate_concept(mode='t2i', n=4) to paint candidates; "
     "3) if all candidates fail hard_pass and paint_rounds < 2, adjust and call generate_concept once more. "
+    "Use the provided style_hints as aesthetic guidance for chunky volume granularity and muted earthy/stylized #RRGGBB colors, "
+    "while keeping the object's own natural colors and shape. "
     "Never stop with plain text before calling generate_concept. "
     "Budget: 16 steps, 2 paint rounds of 4, 2 questions."
 )
@@ -203,9 +206,21 @@ def run_s2(
     jobs_root = Path(jobs_root)
     (jobs_root / job_id).mkdir(parents=True, exist_ok=True)
     tools = ConceptTools(runtime=runtime, jobs_root=jobs_root, job_id=job_id, bundle=bundle)
+    style_hints = retrieve_style_hints(tools.prompt, tools.category)
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": json.dumps({"prompt": tools.prompt, "route": bundle.get("route"), "category": tools.category}, ensure_ascii=False)},
+        {
+            "role": "user",
+            "content": json.dumps(
+                {
+                    "prompt": tools.prompt,
+                    "route": bundle.get("route"),
+                    "category": tools.category,
+                    "style_hints": style_hints,
+                },
+                ensure_ascii=False,
+            ),
+        },
     ]
     observations: list[dict[str, Any]] = []
     trace: list[dict[str, Any]] = []
@@ -320,6 +335,7 @@ def run_s2(
         "options": (ask_payload or {}).get("options"),
         "rejection": reject_payload,
         "concept_sheet": sheet,
+        "recommended_res": (tools.brief or {}).get("recommended_res") or style_hints.get("recommended_res"),
         "paints": tools.paint_rounds,
         "message": _s2_message(status, tools, detail),
         "detail": detail,
@@ -471,6 +487,7 @@ def pick_concept(*, jobs_root: str | Path, job_id: str, pick_id: str) -> dict[st
         "palette_hint": [c.get("rgb") for c in (sidecar.get("palette") or []) if c.get("rgb")],
         "viewpoint": (sidecar.get("reasoning") or {}).get("viewpoint"),
         "category": (sidecar.get("reasoning") or {}).get("category"),
+        "recommended_res": (sidecar.get("reasoning") or {}).get("recommended_res"),
         "subject": (sidecar.get("reasoning") or {}).get("subject"),
         "assumption": (sidecar.get("reasoning") or {}).get("assumption"),
         "gate": {
@@ -504,6 +521,7 @@ def pick_concept(*, jobs_root: str | Path, job_id: str, pick_id: str) -> dict[st
         "id": job_id,
         "pick_id": pick_id,
         "concept_sheet": sheet,
+        "recommended_res": sheet.get("recommended_res"),
         "image": f"/jobs/{image_rel}" if image_rel else None,
         "can_forge": False,
         "message": "外观锁了（过门 B）。下一刀才出正交三视，还不能开炉。",

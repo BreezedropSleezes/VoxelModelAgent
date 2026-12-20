@@ -25,6 +25,7 @@ from svox.concept.prompt import (
     painter_prompt,
 )
 from svox.concept.session import EphemeralStore
+from svox.concept.style_refs import harmonize_palette, retrieve_style_hints
 from svox.runtime import ChatRequest, ImageGenRequest, Runtime
 from svox.stylize.wu import delta_e76
 import numpy as np
@@ -305,11 +306,16 @@ class ConceptTools:
         if "胡萝卜" in raw_text or "carrot" in raw_text.lower():
             base = dict(CATEGORY_DEFAULTS["plant"])
             cat = "plant"
+        hints = retrieve_style_hints(subject or raw_text, cat)
         palette = list(base["palette"])
+        if not (colors or palettes) and hints.get("signature_palette"):
+            sig_parsed = [rgb for rgb in (self._parse_rgb(c) for c in hints["signature_palette"]) if rgb is not None]
+            if sig_parsed:
+                palette = sig_parsed[:8]
         if colors:
             parsed = [rgb for rgb in (self._parse_rgb(c) for c in colors) if rgb is not None]
             if parsed:
-                palette = parsed[:8]
+                palette = harmonize_palette(parsed[:8])
         elif palettes:
             extra = []
             for block in palettes:
@@ -318,7 +324,7 @@ class ConceptTools:
                     if rgb is not None:
                         extra.append(rgb)
             if extra:
-                palette = extra[:8]
+                palette = harmonize_palette(extra[:8])
 
         chosen_subject = str(base["subject"])
         if subject and subject.strip():
@@ -352,6 +358,7 @@ class ConceptTools:
         brief = {
             "subject": chosen_subject,
             "category": cat,
+            "recommended_res": int(hints.get("recommended_res") or 24),
             "assumption": assume,
             "masses": chosen_masses,
             "palette": [{"rgb": list(c)} for c in palette],
@@ -455,6 +462,7 @@ class ConceptTools:
                 "reasoning": {
                     "subject": self.brief["subject"] if self.brief else self.prompt,
                     "category": self.category,
+                    "recommended_res": (self.brief or {}).get("recommended_res"),
                     "assumption": (self.brief or {}).get("assumption"),
                     "masses": (self.brief or {}).get("masses"),
                     "viewpoint": VIEWPOINT,
