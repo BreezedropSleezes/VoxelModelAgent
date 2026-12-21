@@ -382,3 +382,58 @@ def test_config_api_masks_secrets_and_blocks_job_download(
         assert all(c["ok"] for c in checked["checks"])
     finally:
         httpd.shutdown()
+
+
+def test_case_library_browser_api_and_traversal_guard(tmp_path: Path) -> None:
+    root = repo_root()
+    lib = tmp_path / "case_library"
+    item_dir = lib / "cases" / "entities" / "food" / "turnip_basket"
+    item_dir.mkdir(parents=True)
+    (item_dir / "preview.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+    rec = {
+        "schema": "svox.case.v1",
+        "id": "entities:food:turnip_basket",
+        "case_id": "turnip_basket",
+        "domain": "entities",
+        "category": "food",
+        "has_icon": True,
+        "files": {"dir": "cases/entities/food/turnip_basket", "preview_png": "cases/entities/food/turnip_basket/preview.png"},
+        "geometry": {"bbox_xyz": [10, 10, 9], "recommended_res": 16},
+        "style": {"color_count": 6, "palette_hex": ["#8E7641"], "style_tags": ["chunky"]},
+        "semantics": {"name_en": "Basket of Turnips", "summary_zh": "装着芜青的木篮子", "keywords": ["芜青", "篮子"]},
+    }
+    (lib / "index.jsonl").write_text(json.dumps(rec, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    httpd, _thread = serve_in_thread(
+        host="127.0.0.1",
+        port=0,
+        jobs_root=tmp_path / "jobs",
+        web_root=root / "web-preview",
+        examples_root=root / "refs" / "examples",
+        case_library_root=lib,
+    )
+    try:
+        port = httpd.server_address[1]
+        base = f"http://127.0.0.1:{port}"
+        with urllib.request.urlopen(base + "/cases") as res:
+            html = res.read().decode("utf-8")
+        assert "CASE LIBRARY" in html
+
+        with urllib.request.urlopen(base + "/api/cases?q=%E8%8A%9C%E9%9D%92&enriched=1") as res:
+            data = json.loads(res.read().decode("utf-8"))
+        assert data["ok"] is True
+        assert data["stats"]["matched"] == 1
+        assert data["items"][0]["id"] == "entities:food:turnip_basket"
+
+        with urllib.request.urlopen(base + "/api/cases/entities%3Afood%3Aturnip_basket") as res:
+            detail = json.loads(res.read().decode("utf-8"))
+        assert detail["item"]["semantics"]["summary_zh"] == "装着芜青的木篮子"
+
+        with urllib.request.urlopen(base + "/case-files/cases/entities/food/turnip_basket/preview.png") as res:
+            assert res.read().startswith(b"\x89PNG")
+
+        with pytest.raises(urllib.error.HTTPError) as exc:
+            urllib.request.urlopen(base + "/case-files/../../configs/models.yaml")
+        assert exc.value.code == 404
+    finally:
+        httpd.shutdown()

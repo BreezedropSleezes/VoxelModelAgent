@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>案例库浏览器 · HearthVox</title>
+  <link rel="stylesheet" href="/cases.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar frame">
+      <div class="brand">
+        <svg class="iso-mark" viewBox="0 0 42 42" aria-hidden="true">
+          <path fill="#3a4a52" d="M21 4l16 9v16L21 38 5 29V13z"/>
+          <path fill="#e8893a" d="M21 4l16 9-16 9L5 13z"/>
+          <path fill="#9a4314" d="M21 22l16-9v16L21 38z"/>
+          <path fill="#efe6d4" d="M21 22L5 13v16l16 9z"/>
+        </svg>
+        <div class="brand-copy">
+          <strong>CASE LIBRARY</strong>
+          <small>炉素工坊 · 本地多模态案例库浏览器</small>
+        </div>
+      </div>
+      <div class="top-right">
+        <div class="stat-row" id="stats-bar">
+          <div class="pill">总数 <b id="st-total">—</b></div>
+          <div class="pill">已增强 <b id="st-enriched">—</b></div>
+          <div class="pill">含原图 <b id="st-paired">—</b></div>
+          <div class="pill">命中 <b id="st-matched">—</b></div>
+        </div>
+        <button class="btn-iron btn-sm" id="btn-refresh" type="button" title="重新读取最新 index.jsonl">刷新</button>
+        <a class="btn-ember btn-sm" href="/" style="text-decoration:none;">返回工坊</a>
+      </div>
+    </header>
+
+    <section class="filters frame">
+      <input id="q-input" type="search" placeholder="搜索中英文名称、语义描述、关键词、体块拆解、ID、标签（空格分隔多词）…" />
+      <select id="domain-select" aria-label="按域筛选">
+        <option value="">全部域</option>
+      </select>
+      <select id="category-select" aria-label="按品类筛选">
+        <option value="">全部品类</option>
+      </select>
+      <select id="enriched-select" aria-label="语义增强状态">
+        <option value="">语义：全部</option>
+        <option value="1">仅已 VLM 增强</option>
+        <option value="0">仅未增强</option>
+      </select>
+      <label class="toggle">
+        <input type="checkbox" id="paired-only" />
+        <span>仅含原图</span>
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="sheet-mode" />
+        <span>四视图缩略</span>
+      </label>
+    </section>
+
+    <main class="content">
+      <div id="empty-state" class="empty-state hide">未找到匹配的案例，试试放宽筛选条件。</div>
+      <div id="grid" class="grid"></div>
+      <div class="pager" id="pager">
+        <button class="btn-iron btn-sm" id="btn-prev" type="button">上一页</button>
+        <span id="page-info">—</span>
+        <button class="btn-iron btn-sm" id="btn-next" type="button">下一页</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Case detail modal -->
+  <div id="detail-backdrop" class="modal-backdrop hide" role="dialog" aria-modal="true">
+    <div class="detail-modal frame">
+      <div class="modal-head">
+        <div>
+          <strong id="d-title">—</strong>
+          <div class="d-sub" id="d-sub">—</div>
+        </div>
+        <div class="modal-head-actions">
+          <button class="btn-iron btn-sm" id="btn-copy-id" type="button">复制 ID</button>
+          <button class="btn-iron btn-sm" id="btn-close-detail" type="button">关闭</button>
+        </div>
+      </div>
+
+      <div class="detail-body">
+        <div class="media-col">
+          <div class="media-tabs" id="media-tabs">
+            <button type="button" data-mode="3d" class="active">3D 模型 (.qb)</button>
+            <button type="button" data-mode="sheet">四视图拼图</button>
+            <button type="button" data-mode="preview">等距预览</button>
+            <button type="button" data-mode="icon">原始图标</button>
+            <button type="button" data-mode="front">正</button>
+            <button type="button" data-mode="side">侧</button>
+            <button type="button" data-mode="top">顶</button>
+          </div>
+          <div class="media-stage" id="media-stage">
+            <canvas id="qb-canvas"></canvas>
+            <div id="qb-status" class="qb-status hide"></div>
+            <img id="media-img" class="hide" alt="" />
+          </div>
+          <div class="variants-bar hide" id="variants-bar">
+            <span class="muted">模型变体：</span>
+            <div class="variants-list" id="variants-list"></div>
+          </div>
+          <div class="file-links" id="file-links"></div>
+        </div>
+
+        <div class="info-col" id="info-col">
+          <section class="info-sec">
+            <h3>语义信息 <span class="badge" id="d-sem-src">—</span></h3>
+            <p class="summary-zh" id="d-summary-zh">—</p>
+            <p class="summary-en" id="d-summary-en">—</p>
+            <div class="kv-grid" id="d-sem-kv"></div>
+            <div class="sub-label">体块拆解 (parts)</div>
+            <div class="chip-list" id="d-parts"></div>
+            <div class="sub-label">检索关键词 (keywords)</div>
+            <div class="chip-list" id="d-keywords"></div>
+            <div class="sub-label">材质标签 (material_tags)</div>
+            <div class="chip-list" id="d-material-tags"></div>
+            <div id="d-aliases-wrap" class="hide">
+              <div class="sub-label">去重合并别名 (aliases)</div>
+              <div class="chip-list" id="d-aliases"></div>
+            </div>
+          </section>
+
+          <section class="info-sec">
+            <h3>几何与参数</h3>
+            <div class="kv-grid" id="d-geom-kv"></div>
+            <div id="d-matrices-wrap" class="hide">
+              <div class="sub-label">矩阵部件 (matrix_names)</div>
+              <div class="chip-list" id="d-matrices"></div>
+            </div>
+          </section>
+
+          <section class="info-sec">
+            <h3>配色与风格</h3>
+            <div class="palette-big" id="d-palette"></div>
+            <div class="kv-grid" id="d-style-kv"></div>
+            <div class="sub-label">风格标签 (style_tags)</div>
+            <div class="chip-list" id="d-style-tags"></div>
+          </section>
+
+          <section class="info-sec">
+            <h3>来源与索引</h3>
+            <div class="kv-grid source-kv" id="d-source-kv"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hide"></div>
+  <script type="module" src="/cases.js"></script>
+</body>
+</html>
