@@ -1,6 +1,6 @@
 {
   "schema": "svox.style_refs.v1",
-  "generated_at": "2026-12-20T03:12:30Z",
+  "generated_at": "2026-12-21T07:12:44Z",
   "palette_guidelines": {
     "saturation_range": [
       0.1,
@@ -1491,58 +1491,20 @@
       "id": "arch_food_01",
       "category": "food",
       "tags": [
-        "food",
-        "pie",
-        "馅饼",
-        "甜点",
-        "berry",
-        "浆果",
-        "果子",
-        "水果",
-        "sweet",
-        "container",
-        "prepared",
-        "dessert",
-        "baked",
-        "refined"
-      ],
-      "size_xyz": [
-        10,
-        5,
-        10
-      ],
-      "recommended_res": 16,
-      "color_count": 6,
-      "palette_hex": [
-        "#616363",
-        "#4F2A7A",
-        "#4C4F4F",
-        "#9A783C",
-        "#826740",
-        "#3F2959"
-      ],
-      "mass_pattern": [
-        "berry pie block"
-      ]
-    },
-    {
-      "id": "arch_food_02",
-      "category": "food",
-      "tags": [
-        "food",
-        "heirbloom",
-        "basket",
-        "篮子",
         "木篮",
-        "菜篮",
-        "fruit",
-        "container",
-        "raw",
+        "编织篮",
+        "果篮",
+        "果蔬",
+        "生鲜食物",
+        "红色果实",
+        "绿叶",
+        "woven basket",
+        "fruit basket",
+        "raw food",
+        "heirbloom fruit",
         "vegetable",
-        "turnip",
-        "芜青",
-        "萝卜",
-        "蔬菜"
+        "crimson fruit",
+        "wooden container"
       ],
       "size_xyz": [
         10,
@@ -1560,65 +1522,31 @@
         "#8E7641"
       ],
       "mass_pattern": [
-        "berry basket block"
+        "square woven olive-brown wooden basket",
+        "dark brown top rim",
+        "two raised blocky side handles",
+        "crimson-red bulbous fruits with green leafy caps",
+        "sage-green foliage bed inside the basket"
       ]
     },
     {
-      "id": "arch_food_03",
+      "id": "arch_food_02",
       "category": "food",
       "tags": [
+        "浆果蛋糕",
+        "体素蛋糕",
+        "紫色甜点",
+        "奶油蛋糕",
+        "烘焙食品",
+        "美食道具",
+        "berry cake",
+        "voxel dessert",
+        "purple icing",
+        "baked food",
+        "sweet treat",
+        "blocky cake",
         "food",
-        "amazing",
-        "corn",
-        "玉米",
-        "蔬菜",
-        "basket",
-        "篮子",
-        "木篮",
-        "菜篮",
-        "maize",
-        "resource",
-        "vegetable",
-        "container",
-        "vegetarian"
-      ],
-      "size_xyz": [
-        10,
-        9,
-        9
-      ],
-      "recommended_res": 16,
-      "color_count": 10,
-      "palette_hex": [
-        "#8FAD56",
-        "#C6BB68",
-        "#E7EA87",
-        "#667B3F",
-        "#80673E",
-        "#8E7641"
-      ],
-      "mass_pattern": [
-        "berry basket block"
-      ]
-    },
-    {
-      "id": "arch_food_04",
-      "category": "food",
-      "tags": [
-        "food",
-        "cake",
-        "蛋糕",
-        "甜点",
-        "berry",
-        "浆果",
-        "果子",
-        "水果",
-        "simple",
-        "container",
-        "prepared",
-        "dessert",
-        "baked",
-        "refined"
+        "cake"
       ],
       "size_xyz": [
         10,
@@ -1636,102 +1564,277 @@
         "#B986D6"
       ],
       "mass_pattern": [
-        "Matrix 247 block"
+        "pale off-white rectangular cake base",
+        "light purple top icing layer",
+        "dark purple center berry patch",
+        "two dark purple cubed berries"
+      ]
+    },
+    {
+      "id": "arch_food_03",
+      "category": "food",
+      "tags": [
+        "红薯篮",
+        "紫薯",
+        "甘薯",
+        "编织木篮",
+        "食材容器",
+        "蔬菜",
+        "生食",
+        "sweet potato basket",
+        "woven basket",
+        "purple sweet potato",
+        "root vegetable",
+        "raw food container",
+        "voxel food",
+        "food"
+      ],
+      "size_xyz": [
+        10,
+        11,
+        9
+      ],
+      "recommended_res": 16,
+      "color_count": 11,
+      "palette_hex": [
+        "#58472B",
+        "#395F69",
+        "#656297",
+        "#7C78B0",
+        "#7E683E",
+        "#8E7641"
+      ],
+      "mass_pattern": [
+        "rectangular woven brown wooden basket",
+        "dark brown rim with thick arched side handles",
+        "three purple blocky sweet potatoes arranged inside",
+        "dark teal-green T-shaped leafy stems protruding upward"
+      ]
+    },
+    {
+      "id": "arch_food_04",
+      "category": "food",
+      "tags": [
+        "浆果篮",
+        "basket of berries",
+        "紫色浆果",
+        "purple berries",
+        "编织篮子",
+        "woven basket",
+        "木篮",
+        "wooden basket",
+        "水果容器",
+        "food container",
+        "生食",
+        "raw food",
+        "fruit",
+        "体素食物"
+      ],
+      "size_xyz": [
+        10,
+        9,
+        9
+      ],
+      "recommended_res": 16,
+      "color_count": 7,
+      "palette_hex": [
+        "#3C1452",
+        "#8E7641",
+        "#80673E",
+        "#58472B",
+        "#612F7F",
+        "#783B9B"
+      ],
+      "mass_pattern": [
+        "rectangular woven brown basket body",
+        "dark brown upper rim",
+        "two thick dark brown side handles",
+        "mounded cluster of multi-shade purple berries",
+        "scattered dark green leaf voxels"
       ]
     },
     {
       "id": "arch_food_05",
       "category": "food",
       "tags": [
+        "动物饲料",
+        "animal fodder",
+        "饲料袋",
+        "feed bag",
+        "fodder sack",
+        "粗麻袋",
+        "burlap sack",
+        "谷物",
+        "grain",
+        "animal feed",
+        "牲畜饲料",
+        "livestock feed",
         "food",
-        "carrot",
-        "胡萝卜",
-        "萝卜",
-        "蔬菜",
-        "basket",
-        "篮子",
-        "木篮",
-        "菜篮",
-        "carrots",
-        "container",
-        "raw",
-        "vegetable",
-        "vegetarian"
+        "fodder"
       ],
       "size_xyz": [
         10,
         10,
-        9
+        7
       ],
       "recommended_res": 16,
-      "color_count": 10,
+      "color_count": 12,
       "palette_hex": [
-        "#DE7B0A",
-        "#57492A",
-        "#824704",
-        "#5A7422",
-        "#80673E",
-        "#8E7641"
+        "#BFCCBE",
+        "#4F412C",
+        "#6D5C40",
+        "#7A6549",
+        "#544B40",
+        "#5E4E34"
       ],
       "mass_pattern": [
-        "berry basket block"
+        "bulging brown sack body",
+        "dark front patch label",
+        "cinched neck band",
+        "flared open bag rim",
+        "heaped beige and brown feed pile"
       ]
     },
     {
       "id": "arch_food_06",
       "category": "food",
       "tags": [
-        "food",
-        "turnip",
-        "芜青",
-        "萝卜",
+        "玉米篮",
+        "玉米",
+        "编织木篮",
+        "食物容器",
         "蔬菜",
-        "basket",
-        "篮子",
-        "木篮",
-        "菜篮",
-        "turnips",
-        "container",
-        "raw",
-        "vegetable",
-        "vegetarian"
+        "农产品",
+        "basket of maize",
+        "corn basket",
+        "maize",
+        "wooden basket",
+        "woven container",
+        "raw food",
+        "harvest crop",
+        "vegetable"
       ],
       "size_xyz": [
         10,
-        10,
+        9,
         9
       ],
       "recommended_res": 16,
       "color_count": 10,
       "palette_hex": [
-        "#734A7D",
-        "#58472B",
-        "#3A6831",
-        "#488D31",
+        "#8FAD56",
+        "#C6BB68",
         "#E7EA87",
-        "#F1F1F1"
+        "#667B3F",
+        "#80673E",
+        "#8E7641"
       ],
       "mass_pattern": [
-        "berry basket block"
+        "rectangular woven brown basket",
+        "dark brown rim",
+        "thick arched side handles",
+        "mounded yellow corn cobs",
+        "green corn husks and leaves"
       ]
     },
     {
       "id": "arch_food_07",
       "category": "food",
       "tags": [
+        "pot pie",
+        "meat pie",
+        "poyo pot pie",
+        "prepared food",
+        "pastry crust",
+        "baking dish",
+        "voxel food",
+        "酥皮派",
+        "禽肉派",
+        "肉派",
+        "熟食",
+        "烤盘",
+        "体素食物",
+        "food"
+      ],
+      "size_xyz": [
+        10,
+        6,
+        10
+      ],
+      "recommended_res": 16,
+      "color_count": 4,
+      "palette_hex": [
+        "#9A783C",
+        "#616363",
+        "#4C4F4F",
+        "#826740"
+      ],
+      "mass_pattern": [
+        "dark gray square baking dish base",
+        "stepped golden-brown domed pastry lid",
+        "darker brown crimped overhanging crust rim",
+        "central recessed steam vent cutouts"
+      ]
+    },
+    {
+      "id": "arch_food_08",
+      "category": "food",
+      "tags": [
+        "仙人掌果篮",
+        "prickly pear basket",
+        "食物容器",
+        "food container",
+        "水果篮",
+        "fruit basket",
+        "体素篮子",
+        "voxel basket",
+        "仙人掌果",
+        "prickly pear",
+        "几何花纹",
+        "geometric pattern",
+        "food",
+        "prickly"
+      ],
+      "size_xyz": [
+        10,
+        9,
+        9
+      ],
+      "recommended_res": 16,
+      "color_count": 8,
+      "palette_hex": [
+        "#7D2C4C",
+        "#79684B",
+        "#897E5A",
+        "#344848",
+        "#253739",
+        "#A13742"
+      ],
+      "mass_pattern": [
+        "two-tone tan and brown stepped-base basket body",
+        "dark slate-teal open-corner top rim",
+        "dark teal side diamond geometric emblem",
+        "mound of magenta and bright red prickly pears with dark green accents"
+      ]
+    },
+    {
+      "id": "arch_food_09",
+      "category": "food",
+      "tags": [
+        "扁面包",
+        "面饼",
+        "烤面包",
+        "玉米面面包",
+        "无酵面包",
+        "食物",
+        "烘焙",
+        "flat bread",
+        "unleavened bread",
+        "peasant bread",
+        "baked loaf",
         "food",
         "flat",
-        "bread",
-        "面包",
-        "食物",
-        "container",
-        "prepared",
-        "baked",
-        "refined",
-        "vegetarian",
-        "corn",
-        "玉米",
-        "蔬菜"
+        "bread"
       ],
       "size_xyz": [
         10,
@@ -1746,91 +1849,29 @@
         "#CAAB66"
       ],
       "mass_pattern": [
-        "peasant bread block"
-      ]
-    },
-    {
-      "id": "arch_food_08",
-      "category": "food",
-      "tags": [
-        "food",
-        "corn",
-        "玉米",
-        "蔬菜",
-        "basket",
-        "篮子",
-        "木篮",
-        "菜篮",
-        "container",
-        "raw",
-        "vegetarian",
-        "vegetable"
-      ],
-      "size_xyz": [
-        10,
-        9,
-        9
-      ],
-      "recommended_res": 16,
-      "color_count": 9,
-      "palette_hex": [
-        "#516B1F",
-        "#688630",
-        "#80673E",
-        "#8E7641",
-        "#58472B",
-        "#612F7F"
-      ],
-      "mass_pattern": [
-        "berry basket block"
-      ]
-    },
-    {
-      "id": "arch_food_09",
-      "category": "food",
-      "tags": [
-        "food",
-        "golden",
-        "gourd",
-        "curry",
-        "container",
-        "prepared",
-        "stew",
-        "炖菜",
-        "食物",
-        "vegetable",
-        "refined",
-        "vegetarian"
-      ],
-      "size_xyz": [
-        12,
-        6,
-        10
-      ],
-      "recommended_res": 16,
-      "color_count": 5,
-      "palette_hex": [
-        "#A28849",
-        "#592E18",
-        "#7A452A",
-        "#0C2323",
-        "#EBB63A"
-      ],
-      "mass_pattern": [
-        "golden gourd curry block"
+        "flat rectangular brown bread body with stepped corners",
+        "darker brown lower crust base layer",
+        "two parallel pale golden-tan top score stripes"
       ]
     },
     {
       "id": "arch_food_10",
       "category": "food",
       "tags": [
+        "烤肉块",
+        "roast meat",
+        "巨兽烤肉",
+        "roast zilla",
+        "带骨肉排",
+        "bone-in steak",
+        "焦皮烤肉",
+        "seared crust",
+        "熟食",
+        "prepared food",
+        "肉类",
+        "meat chunk",
         "food",
-        "roast",
-        "zilla",
-        "chunk",
-        "container",
-        "prepared",
-        "meat"
+        "roast"
       ],
       "size_xyz": [
         10,
@@ -1848,16 +1889,30 @@
         "#A65738"
       ],
       "mass_pattern": [
-        "Matrix 320 block"
+        "dark charcoal-grey seared outer crust and raised top cap",
+        "warm reddish-brown roasted meat slab with lighter orange-red edges",
+        "central pale cream rectangular bone core",
+        "stepped mahogany-brown side rims"
       ]
     },
     {
       "id": "arch_food_11",
       "category": "food",
       "tags": [
-        "food",
         "kibble",
-        "prepared"
+        "猫粮",
+        "cat food",
+        "pet bowl",
+        "宠物食盆",
+        "pink bowl",
+        "粉色碗",
+        "feeding mat",
+        "餐垫",
+        "wooden stand",
+        "木架",
+        "bell",
+        "铃铛",
+        "喂食"
       ],
       "size_xyz": [
         20,
@@ -1875,16 +1930,31 @@
         "#DDB76A"
       ],
       "mass_pattern": [
-        "kibble.obj block"
+        "striped blue flat mat with beige-gray side trim",
+        "chunky square pastel pink food bowl",
+        "mixed brown and tan dry kibble nuggets",
+        "curved brown wooden stand post with flat base",
+        "hanging golden yellow bell with small clapper"
       ]
     },
     {
       "id": "arch_food_12",
       "category": "food",
       "tags": [
+        "food crate",
+        "食物箱",
+        "wooden box",
+        "木箱",
+        "supply chest",
+        "补给箱",
+        "storage crate",
+        "储物箱",
+        "ration box",
+        "口粮箱",
+        "stamped lid",
+        "金属搭扣",
         "food",
-        "donation",
-        "box"
+        "donation"
       ],
       "size_xyz": [
         22,
@@ -1902,55 +1972,30 @@
         "#433C2F"
       ],
       "mass_pattern": [
-        "Cuboid block"
+        "wooden crate body with recessed side panels",
+        "hinged flat lid with stamped bowl and steam emblem",
+        "front grey metal latch and rear dual hinges",
+        "protruding grey metal bottom corner studs"
       ]
     },
     {
       "id": "arch_furniture_01",
       "category": "furniture",
       "tags": [
-        "furniture",
-        "stone",
-        "石头",
-        "石块",
-        "矿石",
-        "table",
-        "桌子",
-        "木桌",
-        "家具"
-      ],
-      "size_xyz": [
-        20,
-        12,
-        20
-      ],
-      "recommended_res": 20,
-      "color_count": 8,
-      "palette_hex": [
-        "#6A6D73",
-        "#53575D",
-        "#45494E",
-        "#72757B",
-        "#555E6A",
-        "#4D5561"
-      ],
-      "mass_pattern": [
-        "Matrix 39 block"
-      ]
-    },
-    {
-      "id": "arch_furniture_02",
-      "category": "furniture",
-      "tags": [
-        "furniture",
-        "stone",
-        "石头",
-        "石块",
-        "矿石",
-        "chair",
         "椅子",
-        "木椅",
-        "家具"
+        "石椅",
+        "高背椅",
+        "餐椅",
+        "灰色家具",
+        "体素座椅",
+        "镂空靠背",
+        "chair",
+        "stone chair",
+        "high-back chair",
+        "grey furniture",
+        "cutout backrest",
+        "voxel seating",
+        "blocky chair"
       ],
       "size_xyz": [
         13,
@@ -1966,51 +2011,30 @@
         "#C2AF78"
       ],
       "mass_pattern": [
-        "Matrix 41 block"
+        "tall grey backrest with central rectangular cutout",
+        "two raised square corner posts on backrest top",
+        "rectangular seat with slightly recessed center",
+        "four short thick block legs"
       ]
     },
     {
-      "id": "arch_furniture_03",
+      "id": "arch_furniture_02",
       "category": "furniture",
       "tags": [
+        "石床",
+        "石制家具",
+        "床",
+        "稻草床垫",
+        "石匠床",
+        "雕纹床头",
+        "stone bed",
+        "mason bed",
+        "straw mattress",
+        "carved headboard",
+        "stone furniture",
+        "voxel bed",
         "furniture",
-        "stone",
-        "石头",
-        "石块",
-        "矿石",
-        "bench",
-        "长凳",
-        "凳子",
-        "家具"
-      ],
-      "size_xyz": [
-        20,
-        13,
-        10
-      ],
-      "recommended_res": 20,
-      "color_count": 3,
-      "palette_hex": [
-        "#5B5F64",
-        "#4E5257",
-        "#72757B"
-      ],
-      "mass_pattern": [
-        "simplewoodenchairoak 2 block"
-      ]
-    },
-    {
-      "id": "arch_furniture_04",
-      "category": "furniture",
-      "tags": [
-        "furniture",
-        "stone",
-        "石头",
-        "石块",
-        "矿石",
-        "bed",
-        "木床",
-        "家具"
+        "stone"
       ],
       "size_xyz": [
         14,
@@ -2028,85 +2052,70 @@
         "#C4AE6C"
       ],
       "mass_pattern": [
-        "mason bed 0 block"
+        "carved slate gray stone headboard with symmetrical scroll crest",
+        "low flat-topped rectangular stone footboard",
+        "thick gray stone side rails and stepped base",
+        "golden-yellow straw mattress with jagged voxel edges"
       ]
     },
     {
-      "id": "arch_furniture_05",
+      "id": "arch_furniture_03",
       "category": "furniture",
       "tags": [
+        "ornate table",
+        "wooden table",
+        "table for one",
+        "single table",
+        "square table",
+        "gold trim",
+        "drawer table",
         "furniture",
-        "simple",
-        "wooden",
-        "chair",
-        "椅子",
-        "木椅",
-        "家具",
-        "fine"
+        "华丽桌子",
+        "单人桌",
+        "深色木桌",
+        "金边桌子",
+        "方桌",
+        "抽屉桌"
       ],
       "size_xyz": [
-        13,
-        18,
-        13
+        16,
+        12,
+        16
       ],
-      "recommended_res": 20,
-      "color_count": 8,
+      "recommended_res": 16,
+      "color_count": 5,
       "palette_hex": [
         "#493821",
         "#3D301E",
         "#312718",
         "#7B5E1F",
-        "#997119",
-        "#523E21"
+        "#997119"
       ],
       "mass_pattern": [
-        "simplewoodenchairoak block"
+        "square dark wood tabletop with diamond inlay pattern",
+        "gold edge trim and corner caps",
+        "thick wooden apron with front drawer and gold handle",
+        "four sturdy wooden legs with lower stretchers and inset feet"
       ]
     },
     {
-      "id": "arch_furniture_06",
+      "id": "arch_furniture_04",
       "category": "furniture",
       "tags": [
+        "矮桌",
+        "方桌",
+        "茶几",
+        "炕桌",
+        "卷足桌",
+        "几何纹样",
+        "low table",
+        "square table",
+        "coffee table",
+        "scroll legs",
+        "geometric inlay",
+        "voxel furniture",
         "furniture",
-        "arch",
-        "backed",
-        "chair",
-        "椅子",
-        "木椅",
-        "家具",
-        "fine"
-      ],
-      "size_xyz": [
-        13,
-        22,
-        12
-      ],
-      "recommended_res": 24,
-      "color_count": 6,
-      "palette_hex": [
-        "#493821",
-        "#3D301E",
-        "#312718",
-        "#7B5E1F",
-        "#997119",
-        "#C2AF78"
-      ],
-      "mass_pattern": [
-        "Matrix 17 block"
-      ]
-    },
-    {
-      "id": "arch_furniture_07",
-      "category": "furniture",
-      "tags": [
-        "furniture",
-        "clay",
-        "dining",
-        "table",
-        "桌子",
-        "木桌",
-        "家具",
-        "fine"
+        "clay"
       ],
       "size_xyz": [
         20,
@@ -2122,21 +2131,30 @@
         "#B7AA80"
       ],
       "mass_pattern": [
-        "Cuboid 23 block"
+        "stepped square tabletop with raised border",
+        "dark slate-teal geometric diamond and corner inlay pattern",
+        "two-tone tan frame apron",
+        "inward-curling blocky scroll legs"
       ]
     },
     {
-      "id": "arch_furniture_08",
+      "id": "arch_furniture_05",
       "category": "furniture",
       "tags": [
-        "furniture",
-        "simple",
-        "clay",
-        "chair",
-        "椅子",
-        "木椅",
+        "矮桌",
+        "方桌",
+        "石台",
         "家具",
-        "fine"
+        "菱形纹样",
+        "深青灰",
+        "米棕色",
+        "low table",
+        "square pedestal",
+        "furniture",
+        "sandstone tan",
+        "teal inlay",
+        "geometric motif",
+        "arch base"
       ],
       "size_xyz": [
         13,
@@ -2152,51 +2170,110 @@
         "#455B5B"
       ],
       "mass_pattern": [
-        "Cuboid 13 block"
+        "framed square tabletop with raised rim",
+        "inlaid dark teal hollow diamond motif",
+        "symmetrical inward-turning blocky legs forming an open underside",
+        "protruding side panels with stepped dark teal corner accents"
       ]
     },
     {
-      "id": "arch_furniture_09",
+      "id": "arch_furniture_06",
       "category": "furniture",
       "tags": [
-        "furniture",
-        "ornate",
-        "comfy",
-        "chair",
+        "长椅",
+        "座椅",
         "椅子",
+        "双人椅",
+        "灰色家具",
+        "靠背椅",
+        "体素家具",
+        "bench",
+        "chair",
+        "grey seat",
+        "stone bench",
+        "furniture",
+        "backrest",
+        "stone"
+      ],
+      "size_xyz": [
+        20,
+        13,
+        10
+      ],
+      "recommended_res": 20,
+      "color_count": 3,
+      "palette_hex": [
+        "#5B5F64",
+        "#4E5257",
+        "#72757B"
+      ],
+      "mass_pattern": [
+        "tall upright backrest with symmetrical notched scroll crest",
+        "flat wide horizontal seat slab",
+        "four thick square corner legs",
+        "low chunky side armrests"
+      ]
+    },
+    {
+      "id": "arch_furniture_07",
+      "category": "furniture",
+      "tags": [
         "木椅",
-        "家具"
+        "橡木椅子",
+        "无扶手椅",
+        "蓝色坐垫",
+        "软垫靠背",
+        "家具",
+        "体素座椅",
+        "wooden chair",
+        "oak chair",
+        "armless chair",
+        "blue cushion",
+        "padded backrest",
+        "voxel furniture",
+        "dining chair"
       ],
       "size_xyz": [
         13,
-        21,
+        19,
         12
       ],
-      "recommended_res": 24,
-      "color_count": 10,
+      "recommended_res": 20,
+      "color_count": 9,
       "palette_hex": [
-        "#A42B25",
-        "#312718",
-        "#433420",
-        "#7B5E1F",
-        "#166242",
-        "#207653"
+        "#9B731A",
+        "#C2AF78",
+        "#2E6BB0",
+        "#2B7FCE",
+        "#493821",
+        "#58462B"
       ],
       "mass_pattern": [
-        "ornatecomfychair block"
+        "four short dark brown wooden block legs",
+        "square wooden seat frame with golden-ochre rim",
+        "patterned blue padded seat cushion with lighter blue squares",
+        "two short dark brown vertical backrest posts",
+        "stepped-corner wooden backrest panel with matching patterned blue cushion"
       ]
     },
     {
-      "id": "arch_furniture_10",
+      "id": "arch_furniture_08",
       "category": "furniture",
       "tags": [
+        "华丽木椅",
+        "深棕木椅",
+        "金边椅子",
+        "无扶手椅子",
+        "菱形花纹",
+        "木制家具",
+        "ornate wooden chair",
+        "dark wood chair",
+        "gold trim",
+        "armless chair",
+        "voxel furniture",
+        "diamond inlay",
         "furniture",
-        "ornate",
-        "wooden",
-        "chair",
-        "椅子",
-        "木椅",
-        "家具"
+        "ornate"
       ],
       "size_xyz": [
         13,
@@ -2214,147 +2291,229 @@
         "#382D1F"
       ],
       "mass_pattern": [
-        "ornatewoodenchair block"
+        "tall arched-top wooden backrest with golden trim",
+        "square dark brown seat with diamond inlay and gold corner caps",
+        "four short stepped dark brown wooden legs",
+        "narrow wooden backrest base"
+      ]
+    },
+    {
+      "id": "arch_furniture_09",
+      "category": "furniture",
+      "tags": [
+        "square cushion",
+        "floor cushion",
+        "ottoman",
+        "pouf",
+        "seat pad",
+        "furniture",
+        "woven",
+        "slate blue",
+        "方形坐垫",
+        "蒲团",
+        "矮墩",
+        "脚凳",
+        "编织纹理",
+        "家具"
+      ],
+      "size_xyz": [
+        13,
+        6,
+        13
+      ],
+      "recommended_res": 16,
+      "color_count": 12,
+      "palette_hex": [
+        "#564E3D",
+        "#7A6E57",
+        "#353E49",
+        "#46525A",
+        "#96896E",
+        "#A19377"
+      ],
+      "mass_pattern": [
+        "notched square woven beige top pad",
+        "scalloped overhanging tan edge trim",
+        "dark slate-blue patterned middle band",
+        "recessed dark brown square base"
+      ]
+    },
+    {
+      "id": "arch_furniture_10",
+      "category": "furniture",
+      "tags": [
+        "脚凳",
+        "矮凳",
+        "坐垫",
+        "软垫",
+        "家具",
+        "绿色软垫",
+        "金边",
+        "木质底座",
+        "footstool",
+        "ottoman",
+        "floor cushion",
+        "low stool",
+        "furniture",
+        "voxel"
+      ],
+      "size_xyz": [
+        10,
+        4,
+        10
+      ],
+      "recommended_res": 16,
+      "color_count": 9,
+      "palette_hex": [
+        "#20764A",
+        "#332919",
+        "#7B5E1F",
+        "#997119",
+        "#3E301E",
+        "#493821"
+      ],
+      "mass_pattern": [
+        "dark brown wooden base with corner blocks",
+        "raised ochre-gold square trim frame",
+        "green fabric cushion top with darker green cross motif",
+        "recessed dark green side and front accent bands"
       ]
     },
     {
       "id": "arch_furniture_11",
       "category": "furniture",
       "tags": [
-        "furniture",
-        "simple",
-        "wooden",
-        "chair",
-        "椅子",
         "木椅",
-        "家具"
+        "橡木长凳",
+        "简约家具",
+        "座椅",
+        "靠背椅",
+        "体素家具",
+        "wooden chair",
+        "oak bench",
+        "simple seating",
+        "rustic furniture",
+        "low bench",
+        "voxel chair",
+        "furniture",
+        "park"
       ],
       "size_xyz": [
+        22,
         13,
-        16,
         12
       ],
-      "recommended_res": 16,
-      "color_count": 7,
+      "recommended_res": 24,
+      "color_count": 6,
       "palette_hex": [
         "#493821",
-        "#3D301E",
-        "#312718",
-        "#523E21",
-        "#58462B",
-        "#675130"
+        "#786539",
+        "#574325",
+        "#89723C",
+        "#67562F",
+        "#523E21"
       ],
       "mass_pattern": [
-        "simplewoodenchairoak 198 block"
+        "light brown side frames and short legs",
+        "tall rear posts with recessed square top finials",
+        "wide dark brown wooden plank seat",
+        "single horizontal dark brown backrest bar"
       ]
     },
     {
       "id": "arch_furniture_12",
       "category": "furniture",
       "tags": [
-        "furniture",
-        "dining",
-        "table",
-        "桌子",
-        "木桌",
+        "床",
+        "简易床",
+        "单人床",
+        "矮床",
+        "被褥",
+        "枕头",
         "家具",
-        "fine"
+        "simple bed",
+        "single bed",
+        "low bed",
+        "cot",
+        "blanket",
+        "pillow",
+        "furniture"
       ],
       "size_xyz": [
-        20,
-        12,
+        14,
+        6,
         20
       ],
       "recommended_res": 20,
-      "color_count": 6,
+      "color_count": 12,
       "palette_hex": [
-        "#493821",
-        "#3D301E",
-        "#312718",
-        "#523E21",
-        "#7B5E1F",
-        "#997119"
+        "#9E9074",
+        "#3C3020",
+        "#6D634F",
+        "#887A61",
+        "#5A7074",
+        "#657D81"
       ],
       "mass_pattern": [
-        "Matrix 2 block"
+        "low dark slate base frame with segmented brown wooden side rails",
+        "warm tan rectangular pillow with dark notched trim along the edge",
+        "muted slate-teal blanket with a lighter folded top cuff and subtle geometric pat"
       ]
     },
     {
       "id": "arch_plant_01",
       "category": "plant",
       "tags": [
-        "trees",
-        "tree",
-        "树木",
-        "cactus",
-        "仙人掌",
-        "植物",
-        "seed",
-        "种子",
-        "giant",
-        "plant",
-        "resource",
-        "hard"
+        "仙人掌幼苗",
+        "cactus sapling",
+        "小仙人掌",
+        "young cactus",
+        "沙漠植物",
+        "desert plant",
+        "作物",
+        "crop",
+        "十字形",
+        "cross shaped",
+        "深绿色",
+        "dark green",
+        "体素植物",
+        "voxel plant"
       ],
       "size_xyz": [
-        7,
-        2,
-        7
+        13,
+        13,
+        13
       ],
       "recommended_res": 16,
       "color_count": 2,
       "palette_hex": [
-        "#493821",
-        "#504028"
+        "#304435",
+        "#37563F"
       ],
       "mass_pattern": [
-        "Matrix 25 block"
+        "dark green cross-shaped lower base",
+        "lighter green ribbed upper body",
+        "centered raised square top crown"
       ]
     },
     {
       "id": "arch_plant_02",
       "category": "plant",
       "tags": [
+        "腐烂胡萝卜",
+        "rotten carrot",
+        "坏掉的蔬菜",
+        "spoiled vegetable",
+        "根茎植物",
+        "root crop",
+        "枯萎绿叶",
+        "wilted leaves",
+        "棕色块状",
+        "decaying plant",
+        "种子来源",
+        "seed crop",
         "plants",
-        "berry",
-        "浆果",
-        "果子",
-        "水果",
-        "bush",
-        "灌木",
-        "植物"
-      ],
-      "size_xyz": [
-        11,
-        14,
-        11
-      ],
-      "recommended_res": 16,
-      "color_count": 10,
-      "palette_hex": [
-        "#105030",
-        "#514B40",
-        "#133D28",
-        "#21312A",
-        "#285F41",
-        "#2D6D4B"
-      ],
-      "mass_pattern": [
-        "Matrix 2 block"
-      ]
-    },
-    {
-      "id": "arch_plant_03",
-      "category": "plant",
-      "tags": [
-        "plants",
-        "carrot",
-        "胡萝卜",
-        "萝卜",
-        "蔬菜",
-        "rotten",
-        "seeds",
-        "种子"
+        "carrot"
       ],
       "size_xyz": [
         3,
@@ -2371,107 +2530,386 @@
         "#5A5C33"
       ],
       "mass_pattern": [
-        "Cuboid 2 block"
+        "banded brown rectangular root body",
+        "dark brown bottom root tip",
+        "symmetrical olive-green central stem",
+        "stepped diagonal wilting green leaf sprouts"
+      ]
+    },
+    {
+      "id": "arch_plant_03",
+      "category": "plant",
+      "tags": [
+        "体素灌木",
+        "植物块",
+        "绿色草丛",
+        "方糖灌木",
+        "苔藓绿",
+        "装饰植物",
+        "voxel bush",
+        "green shrub",
+        "foliage block",
+        "chamfered cube plant",
+        "moss green",
+        "miniature hedge",
+        "plants",
+        "cactus"
+      ],
+      "size_xyz": [
+        5,
+        5,
+        5
+      ],
+      "recommended_res": 16,
+      "color_count": 4,
+      "palette_hex": [
+        "#647F5B",
+        "#54714F",
+        "#769465",
+        "#2D3337"
+      ],
+      "mass_pattern": [
+        "thick mid-green cubic foliage body",
+        "recessed dark moss-green base layer",
+        "chamfered light olive-green top crown"
       ]
     },
     {
       "id": "arch_plant_04",
       "category": "plant",
       "tags": [
+        "仙人掌花",
+        "cactus flower",
+        "仙人掌作物",
+        "cactus crop",
+        "植物幼苗",
+        "plant sprout",
+        "棋盘格纹理",
+        "checkerboard pattern",
+        "深绿色",
+        "dark green",
+        "体素方块",
+        "voxel block",
         "crops",
-        "cactus",
-        "仙人掌",
-        "植物",
-        "tree",
-        "树木",
-        "crop",
-        "sapling"
+        "cactus"
       ],
       "size_xyz": [
-        13,
-        13,
-        13
+        2,
+        3,
+        2
       ],
       "recommended_res": 16,
       "color_count": 2,
       "palette_hex": [
-        "#304435",
-        "#37563F"
+        "#253739",
+        "#255244"
       ],
       "mass_pattern": [
-        "Matrix 115 block"
+        "compact upright rectangular crop block",
+        "dark forest green vertical voxel columns",
+        "dark slate green alternating voxel columns"
       ]
     },
     {
       "id": "arch_plant_05",
       "category": "plant",
       "tags": [
-        "trees",
-        "sapling",
-        "cactus",
-        "仙人掌",
-        "植物",
-        "tree",
-        "树木",
-        "plant"
+        "腐烂红薯",
+        "烂甘薯",
+        "腐坏块茎",
+        "枯萎植物",
+        "种子来源",
+        "农作物",
+        "rotten sweet potato",
+        "spoiled tuber",
+        "wilted crop",
+        "root vegetable",
+        "decayed plant",
+        "voxel produce",
+        "plants",
+        "sweet"
       ],
       "size_xyz": [
-        11,
-        11,
-        11
+        3,
+        9,
+        5
       ],
       "recommended_res": 16,
-      "color_count": 2,
+      "color_count": 6,
       "palette_hex": [
-        "#304435",
-        "#37563F"
+        "#45413C",
+        "#5D574F",
+        "#6D6355",
+        "#505F5E",
+        "#3B4C4A",
+        "#405553"
       ],
       "mass_pattern": [
-        "Matrix 115 block"
+        "single-voxel dark brown root tip",
+        "layered brownish-gray tuber body",
+        "dark slate-green central stem",
+        "two blocky symmetrical wilted leaves"
       ]
     },
     {
       "id": "arch_plant_06",
       "category": "plant",
       "tags": [
-        "trees",
-        "sapling",
-        "oak",
-        "橡树",
-        "tree",
-        "树木",
-        "plant"
+        "亮铃花",
+        "brightbell flower",
+        "粉色小花",
+        "pink flower cluster",
+        "草药",
+        "healing herb",
+        "体素花朵",
+        "voxel crop",
+        "十字形花瓣",
+        "cross-shaped petals",
+        "绿茎",
+        "green stems",
+        "crops",
+        "brightbell"
       ],
       "size_xyz": [
-        4,
-        6,
-        4
+        8,
+        5,
+        8
       ],
       "recommended_res": 16,
-      "color_count": 7,
+      "color_count": 5,
       "palette_hex": [
-        "#2A4037",
-        "#315244",
-        "#275E43",
-        "#413D37",
-        "#21312A",
-        "#4C4841"
+        "#FFB8CB",
+        "#64A66A",
+        "#99CE7C",
+        "#FFDDE3",
+        "#FFE643"
       ],
       "mass_pattern": [
-        "sapling oak tree block"
+        "four cross-shaped pink blossoms",
+        "raised pale pink flower centers",
+        "three short light-green stems",
+        "dark-green flat base leaves",
+        "ground-level fallen flower head"
       ]
     },
     {
       "id": "arch_plant_07",
       "category": "plant",
       "tags": [
+        "杜松树苗",
+        "juniper sapling",
+        "树苗",
+        "sapling",
+        "常绿树",
+        "evergreen tree",
+        "针叶树",
+        "conifer",
+        "深绿树冠",
+        "voxel tree",
+        "作物",
+        "forest foliage",
         "crops",
+        "juniper"
+      ],
+      "size_xyz": [
+        9,
+        17,
+        9
+      ],
+      "recommended_res": 20,
+      "color_count": 4,
+      "palette_hex": [
+        "#37563F",
+        "#304435",
+        "#504028",
+        "#40664A"
+      ],
+      "mass_pattern": [
+        "short dark brown square trunk",
+        "upright boxy foliage canopy with chamfered edges",
+        "alternating dark and medium green stepped horizontal bands",
+        "lighter green flat top cap"
+      ]
+    },
+    {
+      "id": "arch_plant_08",
+      "category": "plant",
+      "tags": [
+        "golden gourd crop",
+        "金葫芦作物",
+        "wooden stake",
+        "木桩",
+        "climbing vine",
+        "攀爬藤蔓",
+        "sprout",
+        "幼苗",
+        "early growth stage",
+        "crops",
+        "农作物",
+        "trellis pole",
+        "支撑杆",
+        "golden"
+      ],
+      "size_xyz": [
+        5,
+        26,
+        3
+      ],
+      "recommended_res": 28,
+      "color_count": 4,
+      "palette_hex": [
+        "#463F36",
+        "#4A6F5E",
+        "#495B51",
+        "#2D3C34"
+      ],
+      "mass_pattern": [
+        "tall slender dark brown wooden stake",
+        "winding muted green climbing vine",
+        "small dark green base sprouts and leaf nubs"
+      ]
+    },
+    {
+      "id": "arch_plant_09",
+      "category": "plant",
+      "tags": [
+        "向日葵",
+        "sunflower",
+        "植物",
+        "plant",
+        "花朵",
+        "flower",
+        "黄色花盘",
+        "yellow petals",
+        "棕色花蕊",
+        "brown center",
+        "绿叶",
+        "green leaves",
+        "体素植物",
+        "voxel flora"
+      ],
+      "size_xyz": [
+        19,
+        37,
+        11
+      ],
+      "recommended_res": 40,
+      "color_count": 12,
+      "palette_hex": [
+        "#E9B64A",
+        "#888F48",
+        "#FCE770",
+        "#FFF096",
+        "#6F4B29",
+        "#8A5F35"
+      ],
+      "mass_pattern": [
+        "layered bright yellow petal ring",
+        "dark brown square center disk",
+        "green calyx backing block",
+        "slender vertical olive-green stem",
+        "four flat alternating horizontal leaves"
+      ]
+    },
+    {
+      "id": "arch_plant_10",
+      "category": "plant",
+      "tags": [
+        "体素花朵",
+        "橙色花穗",
+        "分层花序",
+        "渐变花卉",
+        "植物簇",
+        "火炬花",
+        "voxel flower",
+        "orange plant",
+        "tiered bloom",
+        "flower spike",
+        "green stem",
+        "warm gradient",
+        "plants",
+        "foxlily"
+      ],
+      "size_xyz": [
+        10,
+        15,
+        10
+      ],
+      "recommended_res": 16,
+      "color_count": 12,
+      "palette_hex": [
+        "#EC783E",
+        "#6C7635",
+        "#858F4A",
+        "#ED9B43",
+        "#F9A963",
+        "#FBB861"
+      ],
+      "mass_pattern": [
+        "tall tiered orange-to-yellow flower spike",
+        "shorter amber-to-golden flower spike",
+        "slender olive-green stems with small leaves",
+        "four-way protruding layered petal tiers"
+      ]
+    },
+    {
+      "id": "arch_plant_11",
+      "category": "plant",
+      "tags": [
+        "heirbloom",
+        "crop",
+        "plant",
+        "flower",
+        "bloom",
+        "red blossom",
+        "stem",
+        "作物",
+        "植物",
+        "花卉",
+        "红色花朵",
+        "垂挂花苞",
+        "绿叶",
+        "分枝茎干"
+      ],
+      "size_xyz": [
+        10,
+        22,
+        10
+      ],
+      "recommended_res": 24,
+      "color_count": 9,
+      "palette_hex": [
+        "#A13043",
+        "#66A976",
+        "#517E65",
+        "#578A6E",
+        "#BF3F54",
+        "#E04761"
+      ],
+      "mass_pattern": [
+        "tall branching green woody stem",
+        "layered flat green leaves",
+        "three hanging crimson-rose blocky blooms"
+      ]
+    },
+    {
+      "id": "arch_plant_12",
+      "category": "plant",
+      "tags": [
         "wheat",
         "小麦",
-        "麦子",
-        "作物",
+        "grain",
+        "谷物",
         "crop",
-        "grain"
+        "农作物",
+        "golden stalk",
+        "麦秆",
+        "wheat head",
+        "麦穗",
+        "amber",
+        "琥珀色",
+        "crops",
+        "麦子"
       ],
       "size_xyz": [
         8,
@@ -2489,243 +2927,30 @@
         "#C48E21"
       ],
       "mass_pattern": [
-        "wheat 4 block"
-      ]
-    },
-    {
-      "id": "arch_plant_08",
-      "category": "plant",
-      "tags": [
-        "trees",
-        "large",
-        "oak",
-        "橡树",
-        "tree",
-        "树木"
-      ],
-      "size_xyz": [
-        15,
-        24,
-        15
-      ],
-      "recommended_res": 24,
-      "color_count": 6,
-      "palette_hex": [
-        "#304435",
-        "#26362A",
-        "#37563F",
-        "#5F523E",
-        "#51483A",
-        "#386243"
-      ],
-      "mass_pattern": [
-        "Matrix 7 block"
-      ]
-    },
-    {
-      "id": "arch_plant_09",
-      "category": "plant",
-      "tags": [
-        "trees",
-        "sapling",
-        "juniper",
-        "tree",
-        "树木",
-        "plant"
-      ],
-      "size_xyz": [
-        10,
-        22,
-        10
-      ],
-      "recommended_res": 24,
-      "color_count": 5,
-      "palette_hex": [
-        "#37563F",
-        "#304435",
-        "#40664A",
-        "#504028",
-        "#3D301E"
-      ],
-      "mass_pattern": [
-        "Matrix 8 block"
-      ]
-    },
-    {
-      "id": "arch_plant_10",
-      "category": "plant",
-      "tags": [
-        "trees",
-        "large",
-        "gold",
-        "juniper",
-        "tree",
-        "树木"
-      ],
-      "size_xyz": [
-        8,
-        27,
-        8
-      ],
-      "recommended_res": 28,
-      "color_count": 5,
-      "palette_hex": [
-        "#B29371",
-        "#447A53",
-        "#C4A787",
-        "#5F523E",
-        "#51483A"
-      ],
-      "mass_pattern": [
-        "Matrix 266 block"
-      ]
-    },
-    {
-      "id": "arch_plant_11",
-      "category": "plant",
-      "tags": [
-        "crops",
-        "juniper",
-        "tree",
-        "树木",
-        "crop",
-        "sapling"
-      ],
-      "size_xyz": [
-        9,
-        17,
-        9
-      ],
-      "recommended_res": 20,
-      "color_count": 4,
-      "palette_hex": [
-        "#37563F",
-        "#304435",
-        "#504028",
-        "#40664A"
-      ],
-      "mass_pattern": [
-        "Matrix 8 block"
-      ]
-    },
-    {
-      "id": "arch_plant_12",
-      "category": "plant",
-      "tags": [
-        "plants",
-        "pear",
-        "cactus",
-        "仙人掌",
-        "植物"
-      ],
-      "size_xyz": [
-        13,
-        19,
-        10
-      ],
-      "recommended_res": 20,
-      "color_count": 10,
-      "palette_hex": [
-        "#344848",
-        "#162323",
-        "#253739",
-        "#475B4F",
-        "#556860",
-        "#6A7A70"
-      ],
-      "mass_pattern": [
-        "Cuboid 28 block"
+        "short staggered golden-brown base shoots",
+        "three tall slender vertical stalks",
+        "small protruding stem leaf nubs",
+        "chunky banded amber wheat heads"
       ]
     },
     {
       "id": "arch_prop_01",
       "category": "prop",
       "tags": [
-        "decoration",
-        "pot",
-        "陶罐",
-        "花盆",
-        "berry",
-        "浆果",
-        "果子",
-        "水果",
-        "bush",
-        "灌木",
-        "植物",
-        "craftsman",
-        "statue"
-      ],
-      "size_xyz": [
-        13,
-        18,
-        13
-      ],
-      "recommended_res": 20,
-      "color_count": 12,
-      "palette_hex": [
-        "#1B3F32",
-        "#292C2A",
-        "#504028",
-        "#5A554C",
-        "#265142",
-        "#2B594A"
-      ],
-      "mass_pattern": [
-        "Cuboid 100 block"
-      ]
-    },
-    {
-      "id": "arch_prop_02",
-      "category": "prop",
-      "tags": [
+        "高置物架",
+        "四层货架",
+        "木质书架",
+        "青绿色隔板",
+        "收纳架",
+        "空货架",
+        "tall shelf",
+        "four-tier rack",
+        "wooden shelving unit",
+        "teal shelves",
+        "storage rack",
+        "voxel furniture",
         "containers",
-        "market",
-        "shelf",
-        "架子",
-        "书架",
-        "家具",
-        "tall",
-        "ground",
-        "stone",
-        "石头",
-        "石块",
-        "矿石"
-      ],
-      "size_xyz": [
-        24,
-        32,
-        11
-      ],
-      "recommended_res": 32,
-      "color_count": 12,
-      "palette_hex": [
-        "#493821",
-        "#A18732",
-        "#6A6D73",
-        "#71747C",
-        "#52565C",
-        "#606368"
-      ],
-      "mass_pattern": [
-        "shelfTall 0 block"
-      ]
-    },
-    {
-      "id": "arch_prop_03",
-      "category": "prop",
-      "tags": [
-        "containers",
-        "market",
-        "shelf",
-        "架子",
-        "书架",
-        "家具",
-        "tall",
-        "ground",
-        "wood",
-        "木头",
-        "原木",
-        "木材"
+        "market"
       ],
       "size_xyz": [
         20,
@@ -2743,94 +2968,71 @@
         "#453723"
       ],
       "mass_pattern": [
-        "shelfTall 0 block"
+        "dark brown vertical side posts",
+        "ladder-like horizontal side crossbars",
+        "four teal-green horizontal shelf tiers",
+        "stepped underside shelf notches"
       ]
     },
     {
-      "id": "arch_prop_04",
+      "id": "arch_prop_02",
       "category": "prop",
       "tags": [
-        "refined",
-        "thread",
-        "纱线",
-        "spool",
-        "resource",
-        "cloth",
-        "布料",
-        "织物",
-        "weaver",
-        "sheep",
-        "绵羊",
-        "动物"
-      ],
-      "size_xyz": [
-        7,
-        11,
-        7
-      ],
-      "recommended_res": 16,
-      "color_count": 5,
-      "palette_hex": [
-        "#C9BFA8",
-        "#6A5534",
-        "#EDE5D3",
-        "#312718",
-        "#5D656E"
-      ],
-      "mass_pattern": [
-        "Matrix 247 block"
-      ]
-    },
-    {
-      "id": "arch_prop_05",
-      "category": "prop",
-      "tags": [
-        "containers",
-        "input",
-        "shelf",
-        "架子",
-        "书架",
+        "石质架子",
+        "高置物架",
+        "储物架",
+        "木隔板",
         "家具",
-        "ground",
-        "stone",
-        "石头",
-        "石块",
-        "矿石"
+        "容器",
+        "stone shelf",
+        "tall shelf",
+        "storage rack",
+        "wooden planks",
+        "container",
+        "furniture",
+        "containers",
+        "market"
       ],
       "size_xyz": [
+        24,
         32,
-        13,
-        10
+        11
       ],
       "recommended_res": 32,
       "color_count": 12,
       "palette_hex": [
-        "#2E343E",
-        "#3E454F",
-        "#616469",
+        "#493821",
+        "#A18732",
         "#6A6D73",
-        "#4E5257",
-        "#4E5560"
+        "#71747C",
+        "#52565C",
+        "#606368"
       ],
       "mass_pattern": [
-        "inputshelf 0 block"
+        "thick gray stone side walls",
+        "recessed two-panel stone back",
+        "four ochre wooden shelf planks",
+        "slightly flared stone base"
       ]
     },
     {
-      "id": "arch_prop_06",
+      "id": "arch_prop_03",
       "category": "prop",
       "tags": [
+        "stone table",
+        "石台",
+        "input table",
+        "进料台",
+        "double shelf",
+        "双层架",
+        "stone container",
+        "石质容器",
+        "storage rack",
+        "置物架",
+        "grey stone",
+        "灰色石材",
         "containers",
-        "input",
-        "table",
-        "桌子",
-        "木桌",
-        "家具",
-        "ground",
-        "stone",
-        "石头",
-        "石块",
-        "矿石"
+        "input"
       ],
       "size_xyz": [
         20,
@@ -2848,24 +3050,30 @@
         "#757980"
       ],
       "mass_pattern": [
-        "inputtable block"
+        "upper flat stone slab with rim and notch",
+        "lower flat stone shelf slab",
+        "four thick square vertical support pillars",
+        "four short stubby corner base feet"
       ]
     },
     {
-      "id": "arch_prop_07",
+      "id": "arch_prop_04",
       "category": "prop",
       "tags": [
+        "木架",
+        "双层置物台",
+        "输入台",
+        "储物架",
+        "深棕色木头",
+        "方形木台",
+        "wooden rack",
+        "two-tier shelf",
+        "input table",
+        "storage platform",
+        "brown wood",
+        "square stand",
         "containers",
-        "input",
-        "table",
-        "桌子",
-        "木桌",
-        "家具",
-        "ground",
-        "wood",
-        "木头",
-        "原木",
-        "木材"
+        "input"
       ],
       "size_xyz": [
         20,
@@ -2883,24 +3091,31 @@
         "#2A2217"
       ],
       "mass_pattern": [
-        "inputtable block"
+        "upper flat wooden plank deck",
+        "lower flat wooden plank deck",
+        "four thick dark brown corner posts",
+        "raised square corner post caps",
+        "short stubby bottom legs"
       ]
     },
     {
-      "id": "arch_prop_08",
+      "id": "arch_prop_05",
       "category": "prop",
       "tags": [
+        "木质置物架",
+        "双层货架",
+        "储物架",
+        "输入架",
+        "深棕色木材",
+        "空架子",
+        "wooden shelf",
+        "two-tier rack",
+        "storage shelf",
+        "input shelf",
+        "dark wood",
+        "container furniture",
         "containers",
-        "input",
-        "shelf",
-        "架子",
-        "书架",
-        "家具",
-        "ground",
-        "wood",
-        "木头",
-        "原木",
-        "木材"
+        "input"
       ],
       "size_xyz": [
         30,
@@ -2917,141 +3132,299 @@
         "#3D301E"
       ],
       "mass_pattern": [
-        "inputshelf block"
+        "two flat horizontal wooden shelf planks",
+        "thick left and right corner support posts",
+        "recessed side cross-braces with dark joinery slots",
+        "dark brown base feet on the four posts"
+      ]
+    },
+    {
+      "id": "arch_prop_06",
+      "category": "prop",
+      "tags": [
+        "input shelf",
+        "storage rack",
+        "grey shelf",
+        "stone shelf",
+        "container",
+        "voxel furniture",
+        "置物架",
+        "输入架",
+        "灰色货架",
+        "容器",
+        "体素家具",
+        "containers",
+        "input",
+        "shelf"
+      ],
+      "size_xyz": [
+        32,
+        13,
+        10
+      ],
+      "recommended_res": 32,
+      "color_count": 12,
+      "palette_hex": [
+        "#2E343E",
+        "#3E454F",
+        "#616469",
+        "#6A6D73",
+        "#4E5257",
+        "#4E5560"
+      ],
+      "mass_pattern": [
+        "wide rectangular base platform",
+        "two upright side pillars",
+        "dark slate-grey top bar",
+        "small stepped end protrusions"
+      ]
+    },
+    {
+      "id": "arch_prop_07",
+      "category": "prop",
+      "tags": [
+        "石质容器",
+        "stone container",
+        "储物柜",
+        "storage box",
+        "双层货架",
+        "two-tier rack",
+        "石箱",
+        "stone bin",
+        "灰色",
+        "grey",
+        "方正",
+        "blocky",
+        "体素家具",
+        "voxel shelf"
+      ],
+      "size_xyz": [
+        32,
+        32,
+        15
+      ],
+      "recommended_res": 32,
+      "color_count": 12,
+      "palette_hex": [
+        "#2A2217",
+        "#616469",
+        "#2E343E",
+        "#3E444D",
+        "#6A6D73",
+        "#71747C"
+      ],
+      "mass_pattern": [
+        "thick weathered vertical stone side pillars",
+        "small protruding bottom corner feet",
+        "horizontal stone divider rails with dark slots",
+        "two recessed rectangular grey front compartments",
+        "sunken dark slate-grey flat top panel"
+      ]
+    },
+    {
+      "id": "arch_prop_08",
+      "category": "prop",
+      "tags": [
+        "tall shelf",
+        "four-tier rack",
+        "storage shelf",
+        "wooden shelf",
+        "burgundy shelf",
+        "cutout side panel",
+        "voxel furniture",
+        "高置物架",
+        "四层货架",
+        "收纳架",
+        "镂空侧板",
+        "酒红色隔板",
+        "containers",
+        "market"
+      ],
+      "size_xyz": [
+        20,
+        29,
+        11
+      ],
+      "recommended_res": 32,
+      "color_count": 9,
+      "palette_hex": [
+        "#493821",
+        "#67363E",
+        "#897D59",
+        "#756B4B",
+        "#A0936B",
+        "#AA9D71"
+      ],
+      "mass_pattern": [
+        "tall pale tan-olive side panels with twin square cutout openings",
+        "recessed central diamond motif and narrow top-bottom slot accents on side frames",
+        "four horizontal burgundy and muted red tiered shelves with banded tops",
+        "notched stepped undersides beneath each shelf plank",
+        "compact stepped base feet along the bottom of both side frames"
       ]
     },
     {
       "id": "arch_prop_09",
       "category": "prop",
       "tags": [
-        "resources",
-        "silkweed",
-        "丝草",
-        "植物",
-        "bundle",
-        "fiber",
-        "resource",
-        "plant",
-        "thread",
-        "纱线"
+        "木质储物架",
+        "出料箱",
+        "双层货架",
+        "容器",
+        "木箱",
+        "开放式搁架",
+        "深棕色",
+        "wooden rack",
+        "output box",
+        "storage bin",
+        "two-tier shelf",
+        "container",
+        "wooden crate",
+        "dark brown"
       ],
       "size_xyz": [
-        9,
-        8,
-        9
+        30,
+        33,
+        15
       ],
-      "recommended_res": 16,
-      "color_count": 12,
+      "recommended_res": 40,
+      "color_count": 9,
       "palette_hex": [
-        "#3A2E1C",
-        "#275631",
-        "#678D70",
-        "#799B8C",
-        "#377143",
-        "#5B6A6B"
+        "#392D1C",
+        "#523E21",
+        "#58462B",
+        "#252A2C",
+        "#453723",
+        "#493821"
       ],
       "mass_pattern": [
-        "Matrix 245 block"
+        "enclosed rectangular lower wooden crate with recessed panels",
+        "two tall rear vertical wooden support posts",
+        "cantilevered upper wooden shelf frame with open front",
+        "dark charcoal square corner joint accents"
       ]
     },
     {
       "id": "arch_prop_10",
       "category": "prop",
       "tags": [
-        "resources",
-        "cactus",
-        "仙人掌",
-        "植物",
-        "tulip",
-        "blue",
-        "flowers",
-        "plant",
-        "herb",
-        "resource"
+        "wooden shelf",
+        "corner rack",
+        "storage shelf",
+        "open shelving",
+        "container",
+        "dark wood",
+        "modular furniture",
+        "木质置物架",
+        "转角货架",
+        "四层书架",
+        "收纳架",
+        "深棕木头",
+        "模块家具",
+        "containers"
       ],
       "size_xyz": [
-        7,
-        5,
-        7
+        16,
+        28,
+        16
       ],
-      "recommended_res": 16,
-      "color_count": 8,
+      "recommended_res": 28,
+      "color_count": 5,
       "palette_hex": [
-        "#4872C7",
-        "#7597D9",
-        "#436AB5",
-        "#C8D6F1",
-        "#89A5DA",
-        "#C6D4F3"
+        "#453723",
+        "#3D301E",
+        "#312718",
+        "#523E21",
+        "#493821"
       ],
       "mass_pattern": [
-        "chunky blue tulip cactus flowers body",
-        "flat local color regions"
+        "four flat wooden shelves",
+        "three full-height corner posts",
+        "recessed vertical post slots",
+        "short open-corner base foot"
       ]
     },
     {
       "id": "arch_prop_11",
       "category": "prop",
       "tags": [
-        "decoration",
-        "stone",
-        "石头",
-        "石块",
-        "矿石",
-        "garden",
-        "lantern",
-        "灯笼",
-        "提灯",
-        "simple"
+        "corner shelf",
+        "转角架",
+        "stone rack",
+        "石质货架",
+        "storage container",
+        "储物容器",
+        "modular shelving",
+        "模块化收纳",
+        "slate tray",
+        "深灰托盘",
+        "l-shaped unit",
+        "l形转角",
+        "containers",
+        "input"
       ],
       "size_xyz": [
-        9,
-        15,
-        9
+        17,
+        28,
+        17
       ],
-      "recommended_res": 16,
-      "color_count": 7,
+      "recommended_res": 28,
+      "color_count": 12,
       "palette_hex": [
-        "#62656C",
-        "#6D7076",
-        "#9F956F",
-        "#53575D",
-        "#4E5257",
-        "#45494E"
+        "#3E454F",
+        "#4D5561",
+        "#6A6D73",
+        "#6E7279",
+        "#5B5F64",
+        "#616469"
       ],
       "mass_pattern": [
-        "stone garden lantern simple block"
+        "L-shaped mottled grey stone corner walls",
+        "four stacked dark slate-grey square shelves",
+        "raised slate shelf rims",
+        "protruding lower stone base ledges"
       ]
     },
     {
       "id": "arch_prop_12",
       "category": "prop",
       "tags": [
-        "refined",
-        "legendary",
-        "gem",
-        "lucid",
-        "resource",
-        "stone",
-        "石头",
-        "石块",
-        "矿石",
-        "weaver"
+        "木质平台",
+        "双层置物架",
+        "进料台",
+        "托盘架",
+        "金属框架",
+        "工业风容器",
+        "input table",
+        "storage rack",
+        "wooden platform",
+        "two-tier shelf",
+        "dark iron frame",
+        "pallet",
+        "containers",
+        "input"
       ],
       "size_xyz": [
-        6,
-        6,
-        4
+        20,
+        13,
+        20
       ],
-      "recommended_res": 16,
-      "color_count": 3,
+      "recommended_res": 20,
+      "color_count": 9,
       "palette_hex": [
-        "#2E6BAF",
-        "#275E9C",
-        "#447FC3"
+        "#1B1C1E",
+        "#252A2C",
+        "#343B3D",
+        "#3D301E",
+        "#493821",
+        "#675130"
       ],
       "mass_pattern": [
-        "Matrix 210 block"
+        "square upper brown wood deck with dark metal frame",
+        "square lower brown wood shelf with dark metal frame",
+        "four thick dark charcoal vertical corner pillars",
+        "four protruding square corner bolt caps on top",
+        "four short dark corner feet"
       ]
     },
     {
