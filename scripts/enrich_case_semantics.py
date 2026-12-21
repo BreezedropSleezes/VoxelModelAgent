@@ -43,9 +43,11 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -63,6 +65,10 @@ SYSTEM_PROMPT = (
     "You will receive a 2x2 contact sheet showing ISO (3/4), FRONT, SIDE, and TOP views of a voxel model "
     "(or a single icon/preview image), plus structured metadata (English name, category, material tags, "
     "voxel bounding box, palette hex, matrix part names). "
+    "Special rule for `humans_hair` (hairstyles, beards, brows, chops): solid purple/magenta hues on the hair "
+    "are recolorable tint masks that get dyed dynamically in-game — do NOT describe the hair as literally purple. "
+    "Focus instead on hairstyle silhouette, volume, parting, bangs, buns/braids, beard shape, and any non-hair "
+    "accessories (e.g. cyan ribbons or clips). "
     "Return ONLY valid JSON with these keys:\n"
     "- summary_zh: concise Chinese semantic description of what it is, its shape/structure, and contents/colors "
     "(e.g. '一个带两侧厚提手的浅木编织篮子，里面装着收获的带绿叶紫色芜青')\n"
@@ -464,6 +470,8 @@ def main() -> int:
     parser.add_argument("--single-image", action="store_true", help="Prefer icon/preview instead of 2x2 views/sheet.png")
     parser.add_argument("--overwrite", action="store_true", help="Re-process even if summary_zh already exists")
     parser.add_argument("--limit", type=int, default=20, help="Max cases (ignored when --pilot is set unless smaller)")
+    parser.add_argument("--workers", type=int, default=1, help="Concurrent worker threads (e.g. 4-6 for faster batch runs)")
+    parser.add_argument("--flush-every", type=int, default=10, help="Flush index.jsonl every N updated cases (default 10)")
     parser.add_argument("--eval-only", action="store_true", help="Save eval JSON report without modifying case_library")
     parser.add_argument("--report-out", type=Path, default=None, help="Custom eval report JSON output path")
     parser.add_argument("--dry-run", action="store_true", help="Preview selected cases and image types without calling API")
@@ -514,7 +522,7 @@ def main() -> int:
         f"Selected {len(selected_idx)} cases | preset={endpoint['preset']} | "
         f"provider={endpoint['provider']} | model={endpoint['model'] or '(unset)'} | "
         f"reasoning={endpoint['reasoning_effort'] or 'default'} | max_tokens={endpoint['max_tokens']} | "
-        f"eval_only={args.eval_only} | dry_run={args.dry_run}"
+        f"workers={max(1, args.workers)} | eval_only={args.eval_only} | dry_run={args.dry_run}"
     )
 
     if args.dry_run:
@@ -538,14 +546,68 @@ def main() -> int:
         )
         return 2
 
-    eval_items: list[dict[str, Any]] = []
+    report_path = args.report_out or (
+        DEFAULT_EVAL_DIR / f"{_slug_tag(endpoint['preset'])}_{_slug_tag(endpoint['model'])}.json"
+    )
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    workers = max(1, int(args.workers))
+    flush_every = max(1, int(args.flush_every))
+    total = len(selected_idx)
+    io_lock = threading.Lock()
+    eval_by_pos: dict[int, dict[str, Any]] = {}
     updated = 0
     failed = 0
-    for n, i in enumerate(selected_idx, start=1):
-        rec = records[i]
+    done_count = 0
+
+    def _atomic_write_text(path: Path, text: str) -> None:
+        tmp = path.with_suffix(path.suffix + ".tmp")
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(path)
+
+    def _flush_index() -> None:
+        lines = "\n".join(json.dumps(r, ensure_ascii=False) for r in records) + "\n"
+        _atomic_write_text(index_path, lines)
+
+    def _flush_report() -> None:
+        ordered = [eval_by_pos[pos] for pos in sorted(eval_by_pos)]
+        report = {
+            "preset": endpoint["preset"],
+            "provider": endpoint["provider"],
+            "model": endpoint["model"],
+            "pilot": bool(args.pilot),
+            "eval_only": bool(args.eval_only),
+            "total": len(ordered),
+            "ok": sum(1 for it in ordered if it["ok"]),
+            "failed": sum(1 for it in ordered if not it["ok"]),
+            "items": ordered,
+        }
+        _atomic_write_text(report_path, json.dumps(report, ensure_ascii=False, indent=2))
+
+    def _apply_result(rec: dict[str, Any], res: dict[str, Any]) -> None:
+        sem = rec["semantics"]
+        if isinstance(res.get("summary_zh"), str) and res["summary_zh"].strip():
+            sem["summary_zh"] = res["summary_zh"].strip()
+        if isinstance(res.get("summary_en"), str) and res["summary_en"].strip():
+            sem["summary_en"] = res["summary_en"].strip()
+        if isinstance(res.get("parts"), list) and res["parts"]:
+            sem["parts"] = [str(p).strip()[:80] for p in res["parts"][:6] if str(p).strip()]
+        if isinstance(res.get("keywords"), list) and res["keywords"]:
+            sem["keywords"] = _merge_keywords(sem.get("keywords") or [], res["keywords"])
+        if isinstance(res.get("style_tags"), list) and res["style_tags"]:
+            existing_st = list(rec["style"].get("style_tags") or [])
+            for t in res["style_tags"][:8]:
+                ts = str(t).strip().lower().replace(" ", "_")
+                if ts and ts not in existing_st:
+                    existing_st.append(ts)
+            rec["style"]["style_tags"] = existing_st[:16]
+        sem["semantic_source"] = f"vlm:{endpoint['model']}"
+
+    def _run_one(pos: int, rec_idx: int) -> None:
+        nonlocal updated, failed, done_count
+        rec = records[rec_idx]
         files = rec.get("files") or {}
         img_path, img_kind = select_image_path(args.library, rec, prefer_sheet=not args.single_image)
-        payload = {
+        payload: dict[str, Any] = {
             "name_en": rec["semantics"].get("name_en"),
             "desc_en": rec["semantics"].get("desc_en"),
             "category": rec.get("category"),
@@ -555,38 +617,29 @@ def main() -> int:
             "palette_hex": rec["style"].get("palette_hex") or [],
             "image_type": img_kind,
         }
+        if rec.get("category") == "humans_hair":
+            payload["color_note"] = (
+                "Purple/magenta tones on this hair/beard asset are dynamic tint masks; "
+                "describe the structure, shape, and non-hair accessories instead of naming it purple."
+            )
         t0 = time.time()
         try:
             res = _call_vlm(endpoint=endpoint, user_payload=payload, image_path=img_path)
             latency_ms = int(round((time.time() - t0) * 1000))
-            eval_items.append({"id": rec["id"], "ok": True, "image_type": img_kind, "latency_ms": latency_ms, "result": res})
-            print(f"[{n}/{len(selected_idx)}] OK ({latency_ms}ms) {rec['id']} -> {res.get('summary_zh')}")
-
-            if not args.eval_only:
-                sem = rec["semantics"]
-                if isinstance(res.get("summary_zh"), str) and res["summary_zh"].strip():
-                    sem["summary_zh"] = res["summary_zh"].strip()
-                if isinstance(res.get("summary_en"), str) and res["summary_en"].strip():
-                    sem["summary_en"] = res["summary_en"].strip()
-                if isinstance(res.get("parts"), list) and res["parts"]:
-                    sem["parts"] = [str(p).strip()[:80] for p in res["parts"][:6] if str(p).strip()]
-                if isinstance(res.get("keywords"), list) and res["keywords"]:
-                    sem["keywords"] = _merge_keywords(sem.get("keywords") or [], res["keywords"])
-                if isinstance(res.get("style_tags"), list) and res["style_tags"]:
-                    existing_st = list(rec["style"].get("style_tags") or [])
-                    for t in res["style_tags"][:8]:
-                        ts = str(t).strip().lower().replace(" ", "_")
-                        if ts and ts not in existing_st:
-                            existing_st.append(ts)
-                    rec["style"]["style_tags"] = existing_st[:16]
-                sem["semantic_source"] = f"vlm:{endpoint['model']}"
-
-                meta_path = args.library / files["dir"] / "meta.json"
-                meta_path.write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
-                updated += 1
+            with io_lock:
+                done_count += 1
+                eval_by_pos[pos] = {"id": rec["id"], "ok": True, "image_type": img_kind, "latency_ms": latency_ms, "result": res}
+                if not args.eval_only:
+                    _apply_result(rec, res)
+                    meta_path = args.library / files["dir"] / "meta.json"
+                    _atomic_write_text(meta_path, json.dumps(rec, ensure_ascii=False, indent=2))
+                    updated += 1
+                    if updated % flush_every == 0:
+                        _flush_index()
+                _flush_report()
+                print(f"[{done_count}/{total}] OK ({latency_ms}ms) {rec['id']} -> {res.get('summary_zh')}", flush=True)
         except urllib.error.HTTPError as exc:
             latency_ms = int(round((time.time() - t0) * 1000))
-            failed += 1
             detail = ""
             try:
                 body_txt = exc.read().decode("utf-8", errors="replace").strip()
@@ -595,46 +648,49 @@ def main() -> int:
             except Exception:
                 pass
             err_msg = f"HTTP {exc.code}: {exc.reason}{detail}"
-            eval_items.append({"id": rec["id"], "ok": False, "image_type": img_kind, "latency_ms": latency_ms, "error": err_msg})
-            print(f"[{n}/{len(selected_idx)}] ERR ({latency_ms}ms) {rec['id']}: {err_msg}", file=sys.stderr)
+            with io_lock:
+                done_count += 1
+                failed += 1
+                eval_by_pos[pos] = {"id": rec["id"], "ok": False, "image_type": img_kind, "latency_ms": latency_ms, "error": err_msg}
+                _flush_report()
+                print(f"[{done_count}/{total}] ERR ({latency_ms}ms) {rec['id']}: {err_msg}", file=sys.stderr, flush=True)
         except (urllib.error.URLError, ValueError, KeyError, json.JSONDecodeError) as exc:
             latency_ms = int(round((time.time() - t0) * 1000))
-            failed += 1
             err_msg = str(exc)
-            eval_items.append({"id": rec["id"], "ok": False, "image_type": img_kind, "latency_ms": latency_ms, "error": err_msg})
-            print(f"[{n}/{len(selected_idx)}] ERR ({latency_ms}ms) {rec['id']}: {err_msg}", file=sys.stderr)
+            with io_lock:
+                done_count += 1
+                failed += 1
+                eval_by_pos[pos] = {"id": rec["id"], "ok": False, "image_type": img_kind, "latency_ms": latency_ms, "error": err_msg}
+                _flush_report()
+                print(f"[{done_count}/{total}] ERR ({latency_ms}ms) {rec['id']}: {err_msg}", file=sys.stderr, flush=True)
 
-    # Always save eval report so runs can be inspected and compared later
-    report_path = args.report_out or (
-        DEFAULT_EVAL_DIR / f"{_slug_tag(endpoint['preset'])}_{_slug_tag(endpoint['model'])}.json"
-    )
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report = {
-        "preset": endpoint["preset"],
-        "provider": endpoint["provider"],
-        "model": endpoint["model"],
-        "pilot": bool(args.pilot),
-        "eval_only": bool(args.eval_only),
-        "total": len(eval_items),
-        "ok": sum(1 for it in eval_items if it["ok"]),
-        "failed": failed,
-        "items": eval_items,
-    }
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:
+        if workers == 1:
+            for pos, rec_idx in enumerate(selected_idx):
+                _run_one(pos, rec_idx)
+        else:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futs = [pool.submit(_run_one, pos, rec_idx) for pos, rec_idx in enumerate(selected_idx)]
+                for fut in as_completed(futs):
+                    fut.result()
+    except KeyboardInterrupt:
+        print("\nInterrupted! Flushing completed progress...", file=sys.stderr, flush=True)
+    finally:
+        with io_lock:
+            _flush_report()
+            if not args.eval_only and updated > 0:
+                _flush_index()
+
     print(f"Saved report -> {report_path}")
+    if not args.eval_only and updated > 0 and args.refresh_style_refs:
+        from build_case_library import _export_style_refs
 
-    if not args.eval_only and updated > 0:
-        with index_path.open("w", encoding="utf-8") as fh:
-            for rec in records:
-                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
-        if args.refresh_style_refs:
-            from build_case_library import _export_style_refs
+        _export_style_refs(records, args.style_refs)
+        print(f"Refreshed {args.style_refs}")
 
-            _export_style_refs(records, args.style_refs)
-            print(f"Refreshed {args.style_refs}")
-
-    print(f"Done: ok={report['ok']}, failed={failed}, updated_library={updated}")
-    return 0 if failed == 0 else 1
+    ok_count = sum(1 for it in eval_by_pos.values() if it["ok"])
+    print(f"Done: ok={ok_count}, failed={failed}, updated_library={updated}")
+    return 0 if (failed == 0 and len(eval_by_pos) == total) else 1
 
 
 if __name__ == "__main__":
