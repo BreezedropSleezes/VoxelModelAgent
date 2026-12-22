@@ -4,17 +4,20 @@ from __future__ import annotations
 
 from typing import Any
 
-POSITIVE = """A single {subject} as one game-prop concept for a stylized voxel village.
-Three-quarter view, yaw 40 degrees, pitch 15 degrees, centered isolated object occupying about half the canvas.
+POSITIVE = """A single {subject} as an ultra-low-resolution chunky voxel game prop for a cozy voxel village.
+Three-quarter isometric view, yaw 40 degrees, pitch 15 degrees, centered isolated object occupying about half the canvas.
 Major volumes only: {masses_sentence}.
-Chunky readable volumes, big simple parts, flat local color, hard edges between color regions, one shade step per volume at most.
+Built from very few large axis-aligned blocky cubes (roughly 10 to 16 big voxels wide across the whole object).
+Strict right-angle voxel steps only, flat matte local colors, crisp hard edges between color blocks, at most 2 shade tones per material.
+Keep shapes extremely simplified and chunky: big blocky silhouettes, thick sturdy handles, no tiny dots or seeds, no fine weaves, no diagonal bevels, no smooth curves.
 Palette, use these and no others: {hex_list}.
-Background: seamless full-bleed flat solid magenta #FF00FF extending all the way to all four image edges, no white border, no frame, no floor, no ground block, no pedestal, no reflection, no cast shadow, no scenery.
-Stylized illustration with clay-like chunky forms."""
+Background: seamless full-bleed flat solid magenta #FF00FF extending all the way to all four image edges, no white border, no frame, no floor, no ground block, no pedestal, no reflection, no cast shadow, no scenery."""
 
 NEGATIVE = """photorealistic, photograph, octane render, subsurface scattering, pores, filigree,
-particles, thin wires, hair strands, dirt specks, water drops, text, watermark, logo,
-multiple objects, hands, people, scenery, table, grass, room, isometric town,
+high-resolution voxel, micro-voxels, lego details, tiny dots, seeds, fine texture,
+bevels, chamfered edges, slanted diagonal walls, smooth curves, clay, glossy, plastic,
+thin fragile handle, tall slender arch, particles, thin wires, hair strands, dirt specks, water drops,
+text, watermark, logo, multiple objects, hands, people, scenery, table, grass, room, isometric town,
 building, house, cutaway, blueprint, orthographic model sheet, sprite sheet,
 official game screenshot, reflection, mirror reflection, water reflection,
 pedestal, base, plinth, grass block, dirt block, floating island, ground tile, cast shadow,

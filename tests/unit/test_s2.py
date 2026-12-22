@@ -232,3 +232,34 @@ def test_style_brief_honors_custom_subject_masses_colors(tmp_path: Path) -> None
     assert "flat straps" not in brief["prompt"]
     assert "#E87A24" in brief["prompt"]
     assert "#8B5A2B" not in brief["prompt"]
+
+
+def test_key_magenta_removes_enclosed_handle_hole() -> None:
+    import numpy as np
+    from PIL import ImageDraw
+    from svox.concept.paint import key_magenta
+
+    # Basket with a closed arch handle trapping pure magenta inside, plus red berries
+    im = Image.new("RGBA", (512, 512), (254, 10, 252, 255))
+    draw = ImageDraw.Draw(im)
+    # Basket body
+    draw.rectangle((140, 260, 372, 400), fill=(188, 136, 62, 255))
+    # Closed arch handle (outer ring wood, inner hole magenta)
+    draw.rectangle((160, 110, 352, 270), fill=(160, 112, 50, 255))
+    draw.rectangle((196, 146, 316, 256), fill=(252, 18, 250, 255))
+    # Red & pinkish-red strawberries inside basket (must NOT be keyed!)
+    draw.rectangle((180, 265, 240, 315), fill=(221, 73, 65, 255))
+    draw.rectangle((260, 265, 320, 315), fill=(210, 95, 115, 255))
+
+    keyed = key_magenta(im)
+    arr = np.asarray(keyed)
+    # Enclosed handle hole center must be transparent
+    assert int(arr[200, 256, 3]) == 0
+    # Outer background must be transparent
+    assert int(arr[10, 10, 3]) == 0
+    # Red and pinkish-red berries must remain opaque
+    assert int(arr[290, 210, 3]) == 255
+    assert int(arr[290, 290, 3]) == 255
+    # Basket wood must remain opaque
+    assert int(arr[350, 256, 3]) == 255
+

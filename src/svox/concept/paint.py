@@ -105,6 +105,49 @@ def _border_flood_magenta(rgb: np.ndarray, *, tol: float = 48.0) -> np.ndarray |
         if x + 1 < w and cand[y, x + 1] and not bg_mask[y, x + 1]:
             bg_mask[y, x + 1] = True
             q.append((y, x + 1))
+
+    # Also key enclosed interior magenta holes (e.g. inside basket handles or chair legs)
+    # that border flood-fill cannot reach, using a strict chroma-key signature + min area.
+    mag_samples = rgb[bg_mask & magenta_tint]
+    if len(mag_samples) >= 64:
+        mag_bg = np.median(mag_samples, axis=0)
+        hole_dist = np.sqrt(np.sum((rgb - mag_bg) ** 2, axis=-1))
+        strict_mag = (
+            (~bg_mask)
+            & (hole_dist <= 110.0)
+            & (rgb[..., 0] >= 170)
+            & (rgb[..., 2] >= 160)
+            & ((rgb[..., 0] - rgb[..., 1]) >= 75)
+            & ((rgb[..., 2] - rgb[..., 1]) >= 65)
+            & (np.abs(rgb[..., 0] - rgb[..., 2]) <= 55)
+        )
+        if np.any(strict_mag):
+            visited = np.zeros((h, w), dtype=bool)
+            ys, xs = np.nonzero(strict_mag)
+            for sy, sx in zip(ys.tolist(), xs.tolist()):
+                if visited[sy, sx]:
+                    continue
+                comp: list[tuple[int, int]] = []
+                hq: deque[tuple[int, int]] = deque([(sy, sx)])
+                visited[sy, sx] = True
+                while hq:
+                    cy, cx = hq.popleft()
+                    comp.append((cy, cx))
+                    if cy > 0 and strict_mag[cy - 1, cx] and not visited[cy - 1, cx]:
+                        visited[cy - 1, cx] = True
+                        hq.append((cy - 1, cx))
+                    if cy + 1 < h and strict_mag[cy + 1, cx] and not visited[cy + 1, cx]:
+                        visited[cy + 1, cx] = True
+                        hq.append((cy + 1, cx))
+                    if cx > 0 and strict_mag[cy, cx - 1] and not visited[cy, cx - 1]:
+                        visited[cy, cx - 1] = True
+                        hq.append((cy, cx - 1))
+                    if cx + 1 < w and strict_mag[cy, cx + 1] and not visited[cy, cx + 1]:
+                        visited[cy, cx + 1] = True
+                        hq.append((cy, cx + 1))
+                if len(comp) >= 16:
+                    for cy, cx in comp:
+                        bg_mask[cy, cx] = True
     return bg_mask
 
 
