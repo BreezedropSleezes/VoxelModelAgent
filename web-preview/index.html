@@ -35,7 +35,8 @@
         <div class="pill" id="route-pill">路线 <b>—</b></div>
         <div class="pill" id="fsm-pill">状态 <b>—</b></div>
         <div class="pill" id="stat-pill">体素 <b>0</b></div>
-        <a class="btn-iron btn-cfg" href="/cases" style="text-decoration:none;" title="打开本地多模态案例库浏览器">案例库</a>
+        <a class="btn-iron btn-cfg" href="/cases" target="_blank" rel="noopener" style="text-decoration:none;" title="在新标签页打开本地多模态案例库浏览器">案例库</a>
+        <button class="btn-iron btn-cfg" id="btn-history" type="button" title="浏览并加载历史工单">历史</button>
         <button class="btn-iron btn-cfg" id="btn-config" type="button" title="配置 API Key 并检测连通性">
           <span class="dot" id="cfg-dot"></span>配置
         </button>
@@ -105,6 +106,12 @@
             <button class="btn-iron" id="btn-reset" type="button">复位相机</button>
             <button class="btn-iron" id="btn-clear" type="button">清炉</button>
           </div>
+          <div class="frame export-bar hide" id="export-bar">
+            <a class="btn-iron btn-dl" id="dl-qb" href="#" download>下载 .qb</a>
+            <a class="btn-iron btn-dl" id="dl-vox" href="#" download>下载 .vox</a>
+            <a class="btn-iron btn-dl" id="dl-glb" href="#" download>下载 .glb</a>
+            <a class="btn-mint btn-dl" id="dl-zip" href="#" download>打包 ZIP</a>
+          </div>
         </div>
       </section>
 
@@ -136,6 +143,12 @@
             <option value="64">64³</option>
           </select>
         </label>
+        <label class="pill" style="cursor:pointer;" title="开启左右镜像对称（适合箱子、南瓜、陶罐、工具等对称道具）">
+          <input id="voxel-sym" type="checkbox" style="margin-right:4px;vertical-align:middle;" />对称
+        </label>
+        <label class="pill" style="cursor:pointer;" title="用邻域多数投票抹除表面 1 体素孤立杂色麻点">
+          <input id="voxel-denoise" type="checkbox" checked style="margin-right:4px;vertical-align:middle;" />去杂色
+        </label>
         <button class="btn-iron" id="btn-example" type="button">试炼红盒子</button>
         <button class="btn-mint" id="btn-gate-c" type="button" hidden>确认三视</button>
         <button class="btn-ember" id="btn-forge" type="button" disabled>开 炉</button>
@@ -162,6 +175,7 @@
         <label>模型线路
           <select id="cfg-profile">
             <option value="cn">国内 API（阿里云百炼 + 腾讯云混元 3D）</option>
+            <option value="cn_local_painter">国内 API + 本地 LoRA 画师（4080 局域网）</option>
             <option value="default">海外 API（OpenAI + Recraft + fal）</option>
           </select>
         </label>
@@ -177,6 +191,21 @@
           <button class="btn-mint" id="cfg-test" type="button">检查连通</button>
           <button class="btn-ember" id="cfg-save" type="button">保存并应用</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hide" id="history-modal" role="dialog" aria-modal="true" aria-labelledby="hist-title">
+    <div class="modal modal-wide frame">
+      <div class="modal-head">
+        <strong id="hist-title">历史工单库（点选可还原工作台或直接下载）</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-iron btn-sm" id="hist-refresh" type="button">刷新</button>
+          <button class="btn-iron btn-sm" id="hist-close" type="button">关闭</button>
+        </div>
+      </div>
+      <div class="hist-list" id="hist-list">
+        <p class="modal-note">正在读取历史工单…</p>
       </div>
     </div>
   </div>

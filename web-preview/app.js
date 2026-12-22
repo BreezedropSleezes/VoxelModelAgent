@@ -6,8 +6,20 @@ const form = document.getElementById("chat-form");
 const textEl = document.getElementById("prompt");
 const seedEl = document.getElementById("seed");
 const voxelResEl = document.getElementById("voxel-res");
+const voxelSymEl = document.getElementById("voxel-sym");
+const voxelDenoiseEl = document.getElementById("voxel-denoise");
 const openLocalBtn = document.getElementById("btn-open-local");
 const localGlbInput = document.getElementById("local-glb-input");
+const exportBar = document.getElementById("export-bar");
+const dlQb = document.getElementById("dl-qb");
+const dlVox = document.getElementById("dl-vox");
+const dlGlb = document.getElementById("dl-glb");
+const dlZip = document.getElementById("dl-zip");
+const histBtn = document.getElementById("btn-history");
+const histModal = document.getElementById("history-modal");
+const histList = document.getElementById("hist-list");
+const histRefreshBtn = document.getElementById("hist-refresh");
+const histCloseBtn = document.getElementById("hist-close");
 const forgeBtn = document.getElementById("btn-forge");
 const gateBtn = document.getElementById("btn-gate-c");
 const attachInput = document.getElementById("attach");
@@ -52,6 +64,7 @@ const KEY_LABELS = {
 };
 
 const HOST_LABELS = {
+  LOCAL_PAINTER_URL: "本地/局域网 LoRA 画师地址（默认 http://127.0.0.1:8788，4080 主机填 http://<局域网IP>:8788）",
   DASHSCOPE_API_HOST: "百炼专用域名（可选，如 https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com）",
   TENCENT_TOKENHUB_BASE_URL: "腾讯云 TokenHub 地址（可选，默认 https://tokenhub.tencentmaas.com）",
   OPENAI_BASE_URL: "OpenAI 兼容网关地址（可选）",
@@ -340,6 +353,25 @@ function switchStage(stage) {
   syncStageTabs();
 }
 
+function updateExportBar(links) {
+  if (!exportBar) return;
+  const qb = links?.qb || null;
+  const vox = links?.vox || null;
+  const glb = links?.glb || null;
+  const zip = links?.zip || null;
+  const any = Boolean(qb || vox || glb || zip);
+  exportBar.classList.toggle("hide", !any);
+  const setLink = (el, href) => {
+    if (!el) return;
+    el.classList.toggle("hide", !href);
+    if (href) el.href = href;
+  };
+  setLink(dlQb, qb);
+  setLink(dlVox, vox);
+  setLink(dlGlb, glb);
+  setLink(dlZip, zip);
+}
+
 function resetStages() {
   stageReady = { s2: false, s3: false, s4: false };
   activeStage = null;
@@ -348,6 +380,7 @@ function resetStages() {
   gateB.classList.add("hide");
   if (gateBRetryBtn) gateBRetryBtn.classList.add("hide");
   hideS3Panel();
+  updateExportBar(null);
   syncStageTabs();
 }
 
@@ -418,6 +451,15 @@ function renderGateB(candidates, pickId, opts = {}) {
     if (pickId && cand.id === pickId) card.classList.add("picked");
     if (selectable && !pickId) {
       card.addEventListener("click", () => pickConcept(cand.id));
+    } else if (pickId && cand.id === pickId) {
+      card.addEventListener("click", () => {
+        if (stageReady.s3) {
+          switchStage("s3");
+        } else {
+          showS3Pending();
+        }
+        pushMsg("这张概念图已锁定，可在「正交三视」面板查看进度或点击生成三视图。", "sys");
+      });
     }
     gateBGrid.appendChild(card);
   }
@@ -430,11 +472,22 @@ if (gateBRetryBtn) {
 
 function syncRecommendedRes(val) {
   if (!voxelResEl || val == null) return;
-  const target = String(val);
-  const hasOption = Array.from(voxelResEl.options).some((opt) => opt.value === target);
-  if (hasOption) {
-    voxelResEl.value = target;
+  const num = Number(val);
+  if (!Number.isFinite(num) || num <= 0) return;
+  const opts = Array.from(voxelResEl.options)
+    .map((opt) => ({ value: opt.value, num: Number(opt.value) }))
+    .filter((o) => Number.isFinite(o.num));
+  if (!opts.length) return;
+  let best = opts[0];
+  let bestDiff = Math.abs(best.num - num);
+  for (const o of opts) {
+    const diff = Math.abs(o.num - num);
+    if (diff < bestDiff) {
+      best = o;
+      bestDiff = diff;
+    }
   }
+  voxelResEl.value = best.value;
 }
 
 async function runS2() {
@@ -489,32 +542,108 @@ async function pickConcept(pickId) {
 }
 
 let s3Timer = null;
+let s3PollTimer = null;
+
+function stopS3Poll() {
+  if (s3PollTimer) {
+    clearInterval(s3PollTimer);
+    s3PollTimer = null;
+  }
+}
 
 function hideS3Panel() {
   if (s3Timer) {
     clearInterval(s3Timer);
     s3Timer = null;
   }
+  stopS3Poll();
   if (s3Panel) s3Panel.classList.add("hide");
 }
 
-function showS3Loading() {
+function showS3Pending() {
+  if (s3Timer) {
+    clearInterval(s3Timer);
+    s3Timer = null;
+  }
+  stopS3Poll();
+  if (!s3Panel) return;
+  stageReady.s3 = true;
+  ghost.classList.add("hide");
+  if (s3Title) s3Title.textContent = "S3 · 外观已锁定，待生成正交三视图";
+  if (s3Status) {
+    s3Status.classList.remove("hide", "err");
+    s3Status.textContent = "外观概念图已锁定，尚未产出正交三视图。请点击右上角「生成正交三视图」继续。";
+  }
+  if (s3Views) s3Views.classList.add("hide");
+  if (s3RetryBtn) {
+    s3RetryBtn.textContent = "生成正交三视图";
+    s3RetryBtn.classList.remove("hide");
+  }
+  if (s3ConfirmBtn) s3ConfirmBtn.classList.add("hide");
+  switchStage("s3");
+}
+
+function pollS3UntilReady(jobId) {
+  stopS3Poll();
+  showS3Loading("后台仍在生成 3D 网格并渲染正交三视图，页面正在自动同步进度…");
+  s3PollTimer = setInterval(async () => {
+    if (currentId !== jobId) {
+      stopS3Poll();
+      return;
+    }
+    try {
+      const res = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (currentId !== jobId) {
+        stopS3Poll();
+        return;
+      }
+      if (data.s3?.views) {
+        stopS3Poll();
+        applyHud({
+          id: data.id,
+          route: data.route,
+          fsm: data.fsm,
+          can_confirm_c: data.can_confirm_c,
+          can_forge: data.can_forge,
+          views: data.s3.views,
+        });
+        showS3Views(data.s3.views, Boolean(data.can_confirm_c && !data.can_forge));
+        pushMsg("正交三视图已生成完成！请核对后点击「确认三视（过门 C）」。", "ok");
+      } else if (!data.s3_running) {
+        stopS3Poll();
+        showS3Pending();
+        pushMsg("后台 S3 已停止但尚未产出三视图，可点击「生成正交三视图」续跑。", "err");
+      }
+    } catch {
+      // ignore transient poll error
+    }
+  }, 3000);
+}
+
+function showS3Loading(prefixText) {
   if (!s3Panel) return;
   stageReady.s3 = true;
   ghost.classList.add("hide");
   if (s3Title) s3Title.textContent = "S3 · 正在生成 3D 网格与正交三视图…";
-  if (s3RetryBtn) s3RetryBtn.classList.add("hide");
+  if (s3RetryBtn) {
+    s3RetryBtn.textContent = "重跑三视图";
+    s3RetryBtn.classList.add("hide");
+  }
   if (s3ConfirmBtn) s3ConfirmBtn.classList.add("hide");
   if (s3Views) {
     s3Views.innerHTML = "";
     s3Views.classList.add("hide");
   }
+  const baseMsg =
+    prefixText || "正在调用 3D 模型生成三维网格并渲染正/侧/顶正交三视图（通常需 30–120 秒），请稍候…";
   const started = Date.now();
   const update = () => {
     const sec = Math.floor((Date.now() - started) / 1000);
     if (s3Status) {
       s3Status.classList.remove("hide", "err");
-      s3Status.textContent = `正在调用 3D 模型生成三维网格并渲染正/侧/顶正交三视图（通常需 30–120 秒），请稍候… 已耗时 ${sec}s`;
+      s3Status.textContent = `${baseMsg} 已耗时 ${sec}s`;
     }
   };
   update();
@@ -656,10 +785,17 @@ async function forge() {
   pushMsg("开炉。", "user");
   try {
     const resVal = voxelResEl ? Number(voxelResEl.value) : 24;
+    const symVal = voxelSymEl ? Boolean(voxelSymEl.checked) : false;
+    const denoiseVal = voxelDenoiseEl ? Boolean(voxelDenoiseEl.checked) : true;
     const res = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: currentId, resolution: Number.isFinite(resVal) ? resVal : 24 }),
+      body: JSON.stringify({
+        id: currentId,
+        resolution: Number.isFinite(resVal) ? resVal : 24,
+        symmetry: symVal,
+        color_denoise: denoiseVal,
+      }),
     });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || "熔铸失败");
@@ -667,6 +803,12 @@ async function forge() {
     stageReady.s4 = true;
     switchStage("s4");
     await preview.loadUrl(`${data.glb}${data.glb.includes("?") ? "&" : "?"}t=${Date.now()}`);
+    updateExportBar({
+      qb: data.qb,
+      vox: data.vox,
+      glb: data.glb,
+      zip: data.zip || `/api/jobs/${data.id}/export.zip`,
+    });
     jobPill.innerHTML = `工单 <b>${data.id}</b>`;
     statPill.innerHTML = `体素 <b>${data.filled}</b> · ${data.size.join("×")}`;
     pushMsg(`出炉。填充 ${data.filled}，网格 ${data.size.join("×")}。拖拽旋转，滚轮推近。`, "ok");
@@ -836,7 +978,8 @@ async function saveCfg(overrideMode, runCheck = false) {
     if (runCheck) {
       await runCfgCheck(false);
     } else {
-      pushMsg(`API 配置已生效（${data.profile === "cn" ? "国内线路" : "海外线路"}）。`, "ok");
+      const label = data.profiles?.[data.profile]?.label || data.profile;
+      pushMsg(`API 配置已生效（${label}）。`, "ok");
       closeCfgModal();
     }
   } catch (err) {
@@ -964,6 +1107,158 @@ if (openLocalBtn && localGlbInput) {
 }
 
 document.getElementById("btn-reset").addEventListener("click", () => preview.reset());
+
+function closeHistoryModal() {
+  if (histModal) histModal.classList.add("hide");
+}
+
+async function loadHistoryList() {
+  if (!histList) return;
+  histList.innerHTML = `<p class="modal-note">正在读取历史工单…</p>`;
+  try {
+    const res = await fetch("/api/jobs");
+    const data = await res.json();
+    const jobs = data.jobs || [];
+    if (!jobs.length) {
+      histList.innerHTML = `<p class="modal-note">还没有历史工单。</p>`;
+      return;
+    }
+    histList.innerHTML = "";
+    for (const item of jobs) {
+      const card = document.createElement("div");
+      card.className = "hist-card";
+
+      const thumb = document.createElement("div");
+      thumb.className = "hist-thumb";
+      if (item.thumb) {
+        const img = document.createElement("img");
+        img.src = item.thumb;
+        img.alt = item.id;
+        thumb.appendChild(img);
+      } else {
+        thumb.textContent = "无图";
+      }
+      card.appendChild(thumb);
+
+      const meta = document.createElement("div");
+      meta.className = "hist-meta";
+      const title = document.createElement("div");
+      title.className = "hist-prompt";
+      title.textContent = item.prompt || item.id;
+      const sub = document.createElement("div");
+      sub.className = "hist-sub";
+      const badge = document.createElement("span");
+      badge.className = `hist-badge${item.state === "done" ? " done" : ""}`;
+      badge.textContent = item.state || "—";
+      sub.appendChild(badge);
+      const idSpan = document.createElement("span");
+      idSpan.textContent = item.id;
+      sub.appendChild(idSpan);
+      if (Array.isArray(item.size) && item.filled) {
+        const szSpan = document.createElement("span");
+        szSpan.textContent = `${item.size.join("×")} · ${item.filled}体素`;
+        sub.appendChild(szSpan);
+      }
+      meta.appendChild(title);
+      meta.appendChild(sub);
+      card.appendChild(meta);
+
+      const acts = document.createElement("div");
+      acts.className = "hist-actions";
+      const loadBtn = document.createElement("button");
+      loadBtn.type = "button";
+      loadBtn.className = "btn-iron btn-sm";
+      loadBtn.textContent = "加载";
+      loadBtn.addEventListener("click", () => loadJobById(item.id));
+      acts.appendChild(loadBtn);
+      if (item.downloads?.zip) {
+        const zipA = document.createElement("a");
+        zipA.className = "btn-mint btn-dl";
+        zipA.href = item.downloads.zip;
+        zipA.download = `${item.id}.zip`;
+        zipA.textContent = "ZIP";
+        acts.appendChild(zipA);
+      }
+      card.appendChild(acts);
+      histList.appendChild(card);
+    }
+  } catch (err) {
+    histList.innerHTML = `<p class="modal-note">读取失败：${err.message || err}</p>`;
+  }
+}
+
+async function loadJobById(jobId) {
+  closeHistoryModal();
+  try {
+    const res = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`);
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || "加载工单失败");
+    resetStages();
+    currentId = data.id;
+    applyHud({
+      id: data.id,
+      route: data.route,
+      fsm: data.fsm,
+      can_confirm_c: data.can_confirm_c,
+      can_forge: data.can_forge,
+      views: data.s3?.views || null,
+    });
+    if (data.s2?.candidates?.length) {
+      renderGateB(data.s2.candidates, data.s2.pick_id || null, { failed: data.s2.status === "failed" });
+    }
+    if (data.s2?.recommended_res) {
+      syncRecommendedRes(data.s2.recommended_res);
+    }
+    if (data.s3?.views) {
+      showS3Views(data.s3.views, Boolean(data.can_confirm_c && !data.can_forge));
+    } else if (data.s3_running) {
+      pollS3UntilReady(data.id);
+    } else if (data.s2?.pick_id || data.fsm?.state === "s3") {
+      showS3Pending();
+    }
+    if (data.s4?.glb) {
+      stageReady.s4 = true;
+      switchStage("s4");
+      await preview.loadUrl(`${data.s4.glb}?t=${Date.now()}`);
+      if (Array.isArray(data.s4.size) && data.s4.filled) {
+        statPill.innerHTML = `体素 <b>${data.s4.filled}</b> · ${data.s4.size.join("×")}`;
+      }
+      updateExportBar({
+        qb: data.s4.qb,
+        vox: data.s4.vox,
+        glb: data.s4.glb,
+        zip: data.s4.zip,
+      });
+    } else if (stageReady.s3) {
+      switchStage("s3");
+    } else if (stageReady.s2) {
+      switchStage("s2");
+    }
+    if (data.s3_running) {
+      pushMsg(`已加载历史工单 ${data.id}（${data.prompt}）：后台正在生成正交三视图，已自动接管进度同步。`, "sys");
+    } else if (!data.s3?.views && (data.s2?.pick_id || data.fsm?.state === "s3")) {
+      pushMsg(`已加载历史工单 ${data.id}（${data.prompt}）：外观已锁定，点击「生成正交三视图」即可续跑。`, "ok");
+    } else {
+      pushMsg(`已加载历史工单 ${data.id}（${data.prompt}）。可切换顶部阶段标签回看，或调整分辨率/对称/去杂色原地重铸。`, "ok");
+    }
+  } catch (err) {
+    pushMsg(String(err.message || err), "err");
+  }
+}
+
+if (histBtn && histModal) {
+  histBtn.addEventListener("click", () => {
+    histModal.classList.remove("hide");
+    loadHistoryList();
+  });
+}
+if (histRefreshBtn) histRefreshBtn.addEventListener("click", () => loadHistoryList());
+if (histCloseBtn) histCloseBtn.addEventListener("click", closeHistoryModal);
+if (histModal) {
+  histModal.addEventListener("click", (ev) => {
+    if (ev.target === histModal) closeHistoryModal();
+  });
+}
 document.getElementById("btn-clear").addEventListener("click", () => {
   preview.showHearth();
   ghost.classList.remove("hide");
