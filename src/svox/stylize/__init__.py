@@ -219,6 +219,55 @@ def _palette_for(vol: VoxelVolume, job: JobSpec, shell_mask: np.ndarray | None) 
     return pal, "wu"
 
 
+def denoise_surface_colors(vol: VoxelVolume, *, rounds: int = 1) -> int:
+    """Smooth 1-voxel isolated color speckles via 26-neighbor majority voting (preserves sharp color blocks)."""
+    total_changed = 0
+    sx, sy, sz = vol.size
+    for _ in range(max(0, int(rounds))):
+        occ = vol.occupied_mask()
+        xs, ys, zs = np.nonzero(occ)
+        if xs.size == 0:
+            break
+        snap = vol.voxels.copy()
+        updates: list[tuple[int, int, int, tuple[int, int, int, int]]] = []
+        for x, y, z in zip(xs.tolist(), ys.tolist(), zs.tolist()):
+            cur = (int(snap[x, y, z, 0]), int(snap[x, y, z, 1]), int(snap[x, y, z, 2]), int(snap[x, y, z, 3]))
+            counts: Counter[tuple[int, int, int, int]] = Counter()
+            nbr_total = 0
+            x0, x1 = max(0, x - 1), min(sx, x + 2)
+            y0, y1 = max(0, y - 1), min(sy, y + 2)
+            z0, z1 = max(0, z - 1), min(sz, z + 2)
+            for nx in range(x0, x1):
+                for ny in range(y0, y1):
+                    for nz in range(z0, z1):
+                        if nx == x and ny == y and nz == z:
+                            continue
+                        if not occ[nx, ny, nz]:
+                            continue
+                        c = (
+                            int(snap[nx, ny, nz, 0]),
+                            int(snap[nx, ny, nz, 1]),
+                            int(snap[nx, ny, nz, 2]),
+                            int(snap[nx, ny, nz, 3]),
+                        )
+                        counts[c] += 1
+                        nbr_total += 1
+            if nbr_total < 4:
+                continue
+            self_cnt = counts.get(cur, 0)
+            if self_cnt > 2:
+                continue
+            top_col, top_cnt = counts.most_common(1)[0]
+            if top_col != cur and top_cnt >= 4 and (top_cnt / nbr_total) >= 0.55:
+                updates.append((x, y, z, top_col))
+        for x, y, z, col in updates:
+            vol.voxels[x, y, z] = col
+        total_changed += len(updates)
+        if not updates:
+            break
+    return total_changed
+
+
 def stylize(vol: VoxelVolume, job: JobSpec) -> VoxelVolume:
     out = vol.clone()
     shell_mask = out.meta.get("shell_mask")
@@ -236,6 +285,10 @@ def stylize(vol: VoxelVolume, job: JobSpec) -> VoxelVolume:
         r, g, b, a = (int(v) for v in out.voxels[x, y, z])
         qr, qg, qb = _quantize_color((r, g, b), palette)
         out.voxels[x, y, z] = (qr, qg, qb, a)
+
+    color_denoised = 0
+    if out.meta.get("carve") == "mesh_voxelize" and out.meta.get("color_denoise", True):
+        color_denoised = denoise_surface_colors(out, rounds=1)
 
     removed = _remove_lonely(out, min_neighbors=1)
     longest = max(out.size)
@@ -270,6 +323,7 @@ def stylize(vol: VoxelVolume, job: JobSpec) -> VoxelVolume:
                 "dropped_components": dropped,
                 "filled_interior": filled_interior,
                 "interior_colored": interior_colored,
+                "color_denoised": color_denoised,
                 "silhouette_restored": restored,
                 "filled": out.count_filled(),
                 "unique_colors": len(counts),

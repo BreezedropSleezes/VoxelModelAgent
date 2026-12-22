@@ -25,7 +25,12 @@ def generate(job: JobSpec, rng: random.Random) -> VoxelVolume:
     if preview_mesh.is_file() and preview_mesh.stat().st_size > 128:
         try:
             max_res = max(job.params.size)
-            vol = voxelize_mesh_file(preview_mesh, max_res=max_res)
+            vol = voxelize_mesh_file(
+                preview_mesh,
+                max_res=max_res,
+                align_yaw=True,
+                symmetry=bool(job.params.symmetry),
+            )
             job.params.size = vol.size
         except Exception:
             vol = None
@@ -47,6 +52,7 @@ def generate(job: JobSpec, rng: random.Random) -> VoxelVolume:
             "views": {"front": images.front, "side": images.side, "top": images.top},
             "view_maps": maps,
             "palette_extracted": [list(c) for c in palette],
+            "color_denoise": bool(getattr(job.params, "color_denoise", True)),
         }
     )
     return vol

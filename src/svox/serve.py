@@ -252,10 +252,16 @@ def make_handler(
                         raise ValueError("开炉不再直接吃槽位图，请先收件并确认三视（过门 C）")
                     res_val = payload.get("resolution")
                     res_int = int(res_val) if res_val not in (None, "") else None
+                    sym_val = payload.get("symmetry")
+                    sym_bool = bool(sym_val) if sym_val is not None else None
+                    denoise_val = payload.get("color_denoise")
+                    denoise_bool = True if denoise_val is None else bool(denoise_val)
                     result = handle_forge(
                         jobs_root=jobs_root,
                         job_id=str(payload.get("id") or ""),
                         resolution=res_int,
+                        symmetry=sym_bool,
+                        color_denoise=denoise_bool,
                     )
                     self._send_json(result, 200 if result.get("ok") else 400)
                     return

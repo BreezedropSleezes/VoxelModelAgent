@@ -411,7 +411,14 @@ def _artifact_path(jobs_root: Path, art: dict[str, Any]) -> Path:
     return path
 
 
-def handle_forge(*, jobs_root: Path, job_id: str, resolution: int | None = None) -> dict[str, Any]:
+def handle_forge(
+    *,
+    jobs_root: Path,
+    job_id: str,
+    resolution: int | None = None,
+    symmetry: bool | None = None,
+    color_denoise: bool = True,
+) -> dict[str, Any]:
     job_id = safe_job_id(job_id)
     bundle = load_bundle_dict(jobs_root, job_id)
     if bundle.get("route") == "rejected":
@@ -467,6 +474,8 @@ def handle_forge(*, jobs_root: Path, job_id: str, resolution: int | None = None)
             top=top,
             size_t=size_t,
             views=views,
+            symmetry=symmetry,
+            color_denoise=color_denoise,
         )
 
     if bundle.get("route") == "research_then_concept":
@@ -501,6 +510,8 @@ def handle_forge(*, jobs_root: Path, job_id: str, resolution: int | None = None)
         top=top,
         size_t=size_t,
         views=views,
+        symmetry=symmetry,
+        color_denoise=color_denoise,
     )
 
 
@@ -514,6 +525,8 @@ def _execute_p1(
     top: Path,
     size_t: tuple[int, int, int] | None,
     views: dict[str, str],
+    symmetry: bool | None = None,
+    color_denoise: bool = True,
 ) -> dict[str, Any]:
     intent = bundle.get("intent") or {}
     job = normalize_job(
@@ -527,6 +540,9 @@ def _execute_p1(
         image_top=str(top),
         backend="image_p1",
     )
+    if symmetry is not None:
+        job.params.symmetry = bool(symmetry)
+    setattr(job.params, "color_denoise", bool(color_denoise))
     result = execute(job, jobs_root / job_id)
     backend_used = result.get("generator_backend")
     if backend_used != "image_p1" or job.params.backend != "image_p1":
@@ -761,3 +777,5 @@ def is_forbidden_job_path(rel: str) -> bool:
     if any(p.startswith(".") for p in parts):
         return True
     return "/ingest/raw/" in f"/{norm}/" or norm.startswith("ingest/raw/")
+
+

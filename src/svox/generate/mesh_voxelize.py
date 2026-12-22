@@ -61,11 +61,97 @@ def _fill_enclosed_interior(occ: np.ndarray, rgb: np.ndarray) -> tuple[np.ndarra
     return out_occ, out_rgb
 
 
+def _align_mesh_yaw(verts: np.ndarray) -> tuple[np.ndarray, float]:
+    """Rotate mesh around Y axis into [-45, 45] deg to minimize XZ AABB area (straighten oblique boxes)."""
+    if len(verts) < 8:
+        return verts, 0.0
+    xz = verts[:, [0, 2]]
+    if len(xz) > 4096:
+        step = max(1, len(xz) // 4096)
+        sample = xz[::step]
+    else:
+        sample = xz
+    center = sample.mean(axis=0)
+    rel = sample - center
+
+    def area_at(deg: float) -> float:
+        rad = np.deg2rad(deg)
+        c, s = float(np.cos(rad)), float(np.sin(rad))
+        rx = rel[:, 0] * c - rel[:, 1] * s
+        rz = rel[:, 0] * s + rel[:, 1] * c
+        return float((rx.max() - rx.min()) * (rz.max() - rz.min()))
+
+    base_area = area_at(0.0)
+    if base_area <= 1e-9:
+        return verts, 0.0
+
+    best_deg = 0.0
+    best_area = base_area
+    for deg in range(-45, 46, 1):
+        a = area_at(float(deg))
+        if a < best_area:
+            best_area = a
+            best_deg = float(deg)
+    # Fine scan around best_deg
+    lo_d = max(-45.0, best_deg - 1.0)
+    hi_d = min(45.0, best_deg + 1.0)
+    for k in range(11):
+        deg = lo_d + (hi_d - lo_d) * (k / 10.0)
+        a = area_at(deg)
+        if a < best_area:
+            best_area = a
+            best_deg = deg
+
+    # Skip rotation for nearly circular shapes where AABB shrinks < 3%
+    if (base_area - best_area) / base_area < 0.03 or abs(best_deg) < 0.5:
+        return verts, 0.0
+
+    rad = np.deg2rad(best_deg)
+    c, s = float(np.cos(rad)), float(np.sin(rad))
+    out = verts.copy()
+    dx = verts[:, 0] - center[0]
+    dz = verts[:, 2] - center[1]
+    out[:, 0] = dx * c - dz * s + center[0]
+    out[:, 2] = dx * s + dz * c + center[1]
+    return out, round(best_deg, 2)
+
+
+def _apply_symmetry_x(occ: np.ndarray, rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Mirror the fuller half of the occupied X bounding box onto the other half."""
+    xs = np.nonzero(occ)[0]
+    if xs.size == 0:
+        return occ, rgb
+    x0, x1 = int(xs.min()), int(xs.max())
+    if x1 <= x0:
+        return occ, rgb
+    mid = (x0 + x1) / 2.0
+    left_n = int(np.count_nonzero(occ[x0 : int(np.floor(mid)) + 1]))
+    right_n = int(np.count_nonzero(occ[int(np.ceil(mid)) : x1 + 1]))
+    use_left = left_n >= right_n
+
+    out_occ = occ.copy()
+    out_rgb = rgb.copy()
+    sx = occ.shape[0]
+    for x in range(x0, x1 + 1):
+        mx = int(round(2.0 * mid - x))
+        if mx < 0 or mx >= sx or mx == x:
+            continue
+        if use_left and x < mid:
+            out_occ[mx] = occ[x]
+            out_rgb[mx] = rgb[x]
+        elif (not use_left) and x > mid:
+            out_occ[mx] = occ[x]
+            out_rgb[mx] = rgb[x]
+    return out_occ, out_rgb
+
+
 def voxelize_mesh_bytes(
     glb_bytes: bytes,
     *,
     max_res: int = 24,
     size: tuple[int, int, int] | None = None,
+    align_yaw: bool = True,
+    symmetry: bool = False,
 ) -> VoxelVolume:
     """Voxelize a GLB or TokenHub OBJ-zip directly into a full-color 3D VoxelVolume."""
     mesh = load_mesh(glb_bytes)
@@ -73,6 +159,10 @@ def voxelize_mesh_bytes(
     faces = np.asarray(mesh.faces, dtype=np.int32)
     if verts.size == 0 or faces.size == 0:
         raise ValueError("mesh_voxelize: empty mesh")
+
+    yaw_deg = 0.0
+    if align_yaw:
+        verts, yaw_deg = _align_mesh_yaw(verts)
 
     v_rgb = _mesh_vertex_rgb(mesh, verts.shape[0])
     lo = verts.min(axis=0)
@@ -180,6 +270,8 @@ def voxelize_mesh_bytes(
 
     occ = occ_flat.reshape((sx, sy, sz))
     rgb = rgb_flat.reshape((sx, sy, sz, 3))
+    if symmetry:
+        occ, rgb = _apply_symmetry_x(occ, rgb)
     occ, rgb = _fill_enclosed_interior(occ, rgb)
 
     voxels = np.zeros((sx, sy, sz, 4), dtype=np.uint8)
@@ -191,6 +283,11 @@ def voxelize_mesh_bytes(
             "carve": "mesh_voxelize",
             "coloring": "mesh_texture",
             "max_res": cap,
+            "polish": {
+                "align_yaw": bool(align_yaw),
+                "yaw_deg": yaw_deg,
+                "symmetry_x": bool(symmetry),
+            },
         },
     )
 
@@ -200,5 +297,13 @@ def voxelize_mesh_file(
     *,
     max_res: int = 24,
     size: tuple[int, int, int] | None = None,
+    align_yaw: bool = True,
+    symmetry: bool = False,
 ) -> VoxelVolume:
-    return voxelize_mesh_bytes(Path(mesh_path).read_bytes(), max_res=max_res, size=size)
+    return voxelize_mesh_bytes(
+        Path(mesh_path).read_bytes(),
+        max_res=max_res,
+        size=size,
+        align_yaw=align_yaw,
+        symmetry=symmetry,
+    )
