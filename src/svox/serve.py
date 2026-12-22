@@ -17,10 +17,13 @@ from svox.runtime.settings import (
     save_settings,
 )
 from svox.workshop import (
+    build_job_export_zip,
     decode_payload,
     handle_forge,
     handle_gate_c,
+    handle_get_job,
     handle_ingest,
+    handle_list_jobs,
     handle_s2_pick,
     handle_s2_run,
     handle_s3_run,
@@ -203,6 +206,37 @@ def make_handler(
                 return
             if path == "/api/config":
                 self._send_json(public_config(jobs_root))
+                return
+            if path == "/api/jobs":
+                self._send_json(handle_list_jobs(jobs_root=jobs_root))
+                return
+            if path.startswith("/api/jobs/"):
+                rest = path[len("/api/jobs/") :]
+                if rest.endswith("/export.zip"):
+                    jid = rest[: -len("/export.zip")].strip("/")
+                    try:
+                        blob = build_job_export_zip(jobs_root=jobs_root, job_id=jid)
+                    except FileNotFoundError:
+                        self._send_json({"ok": False, "error": "job not found"}, 404)
+                        return
+                    except ValueError as exc:
+                        self._send_json({"ok": False, "error": str(exc)}, 400)
+                        return
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/zip")
+                    self.send_header("Content-Disposition", f'attachment; filename="{jid}.zip"')
+                    self.send_header("Content-Length", str(len(blob)))
+                    self._cors()
+                    self.end_headers()
+                    self.wfile.write(blob)
+                    return
+                jid = rest.strip("/")
+                try:
+                    self._send_json(handle_get_job(jobs_root=jobs_root, job_id=jid))
+                except FileNotFoundError:
+                    self._send_json({"ok": False, "error": "job not found"}, 404)
+                except ValueError as exc:
+                    self._send_json({"ok": False, "error": str(exc)}, 400)
                 return
             if path == "/api/cases":
                 self._send_json(_query_cases(parse_qs(parsed.query)))

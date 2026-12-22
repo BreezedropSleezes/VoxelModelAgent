@@ -346,6 +346,9 @@ def handle_s2_pick(*, jobs_root: Path, job_id: str, pick_id: str) -> dict[str, A
     return apply_fsm(jobs_root, job_id, result, state="s3", event="pick")
 
 
+_RUNNING_S3: set[str] = set()
+
+
 def handle_s3_run(*, jobs_root: Path, job_id: str, runtime: Runtime | None = None) -> dict[str, Any]:
     job_id = safe_job_id(job_id)
     bundle = load_bundle_dict(jobs_root, job_id)
@@ -354,13 +357,17 @@ def handle_s3_run(*, jobs_root: Path, job_id: str, runtime: Runtime | None = Non
     if sheet_path.is_file():
         sheet = json.loads(sheet_path.read_text(encoding="utf-8"))
     runtime = runtime or load_runtime()
-    result = run_s3(
-        runtime=runtime,
-        jobs_root=jobs_root,
-        job_id=job_id,
-        bundle=bundle,
-        concept_sheet=sheet,
-    )
+    _RUNNING_S3.add(job_id)
+    try:
+        result = run_s3(
+            runtime=runtime,
+            jobs_root=jobs_root,
+            job_id=job_id,
+            bundle=bundle,
+            concept_sheet=sheet,
+        )
+    finally:
+        _RUNNING_S3.discard(job_id)
     result["can_forge"] = False
     result["route"] = bundle.get("route")
     if result.get("status") == "thickness_unknown":
@@ -555,6 +562,7 @@ def _execute_p1(
     write_gates(jobs_root, job_id, gates)
     qb_rel = f"{job_id}/{job_id}.qb"
     qb_path = jobs_root / job_id / f"{job_id}.qb"
+    vox_path = jobs_root / job_id / f"{job_id}.vox"
     payload = {
         "ok": ok,
         "id": job_id,
@@ -565,6 +573,8 @@ def _execute_p1(
         "theme": job.params.theme,
         "glb": f"/jobs/{job_id}/{job_id}.glb",
         "qb": f"/jobs/{qb_rel}" if qb_path.is_file() else None,
+        "vox": f"/jobs/{job_id}/{job_id}.vox" if vox_path.is_file() else None,
+        "zip": f"/api/jobs/{job_id}/export.zip",
         "views": views,
         "validate": result["validate"],
         "silhouette_iou": iou,
@@ -779,3 +789,203 @@ def is_forbidden_job_path(rel: str) -> bool:
     return "/ingest/raw/" in f"/{norm}/" or norm.startswith("ingest/raw/")
 
 
+def _read_json_if(path: Path) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def _job_summary(jobs_root: Path, job_dir: Path) -> dict[str, Any]:
+    job_id = job_dir.name
+    bundle = _read_json_if(job_dir / "input_bundle.json") or {}
+    fsm = _read_json_if(job_dir / "fsm.json") or {}
+    s2 = _read_json_if(job_dir / "s2_state.json") or {}
+    sheet = _read_json_if(job_dir / "concept_sheet.json") or {}
+    vs = _read_json_if(job_dir / "views.json") or {}
+    job_meta = _read_json_if(job_dir / f"{job_id}.job.json") or {}
+
+    intent = bundle.get("intent") or {}
+    prompt = str(intent.get("prompt") or (job_meta.get("job") or {}).get("text") or job_id)
+    state = str(fsm.get("state") or ("done" if (job_dir / f"{job_id}.glb").is_file() else "ingest"))
+    route = bundle.get("route") or s2.get("route") or "unknown"
+
+    thumb: str | None = None
+    if sheet.get("image_path"):
+        thumb = f"/jobs/{str(sheet['image_path']).replace(chr(92), '/')}"
+    elif s2.get("candidates"):
+        first = s2["candidates"][0]
+        if isinstance(first, dict) and first.get("url"):
+            thumb = str(first["url"])
+    elif (job_dir / "s3" / "front.png").is_file():
+        thumb = f"/jobs/{job_id}/s3/front.png"
+
+    qb_p = job_dir / f"{job_id}.qb"
+    vox_p = job_dir / f"{job_id}.vox"
+    glb_p = job_dir / f"{job_id}.glb"
+    has_s4 = glb_p.is_file() or qb_p.is_file() or vox_p.is_file()
+    has_s3 = bool(vs) or (job_dir / "s3" / "front.png").is_file()
+    has_s2 = bool(s2.get("candidates"))
+
+    v_meta = job_meta.get("volume_meta") or {}
+    stylize_meta = v_meta.get("stylize") or {}
+    size = ((job_meta.get("job") or {}).get("params") or {}).get("size")
+    filled = stylize_meta.get("filled")
+
+    mtime = job_dir.stat().st_mtime
+    for fname in ("fsm.json", f"{job_id}.glb", "views.json", "s2_state.json", "input_bundle.json"):
+        fp = job_dir / fname
+        if fp.is_file():
+            mtime = max(mtime, fp.stat().st_mtime)
+    updated_at = str(fsm.get("updated_at") or datetime.fromtimestamp(mtime, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+
+    return {
+        "id": job_id,
+        "prompt": prompt,
+        "state": state,
+        "route": route,
+        "updated_at": updated_at,
+        "_mtime": mtime,
+        "thumb": thumb,
+        "has_s2": has_s2,
+        "has_s3": has_s3,
+        "has_s4": has_s4,
+        "size": size,
+        "filled": filled,
+        "downloads": {
+            "qb": f"/jobs/{job_id}/{job_id}.qb" if qb_p.is_file() else None,
+            "vox": f"/jobs/{job_id}/{job_id}.vox" if vox_p.is_file() else None,
+            "glb": f"/jobs/{job_id}/{job_id}.glb" if glb_p.is_file() else None,
+            "zip": f"/api/jobs/{job_id}/export.zip" if (has_s4 or has_s3 or has_s2) else None,
+        },
+    }
+
+
+def handle_list_jobs(*, jobs_root: Path, limit: int = 50) -> dict[str, Any]:
+    jobs_root = Path(jobs_root)
+    items: list[dict[str, Any]] = []
+    if jobs_root.is_dir():
+        for entry in jobs_root.iterdir():
+            if not entry.is_dir() or entry.name.startswith("."):
+                continue
+            if not any(
+                (entry / f).is_file()
+                for f in ("input_bundle.json", "fsm.json", "s2_state.json", "views.json", f"{entry.name}.glb")
+            ):
+                continue
+            items.append(_job_summary(jobs_root, entry))
+    items.sort(key=lambda x: float(x.get("_mtime") or 0), reverse=True)
+    trimmed = []
+    for it in items[: max(1, min(200, int(limit)))]:
+        it.pop("_mtime", None)
+        trimmed.append(it)
+    return {"ok": True, "jobs": trimmed}
+
+
+def handle_get_job(*, jobs_root: Path, job_id: str) -> dict[str, Any]:
+    job_id = safe_job_id(job_id)
+    job_dir = Path(jobs_root) / job_id
+    if not job_dir.is_dir():
+        raise FileNotFoundError(f"job not found: {job_id}")
+    summary = _job_summary(Path(jobs_root), job_dir)
+    summary.pop("_mtime", None)
+
+    bundle = _read_json_if(job_dir / "input_bundle.json") or {}
+    fsm = _read_json_if(job_dir / "fsm.json") or {}
+    s2 = _read_json_if(job_dir / "s2_state.json")
+    sheet = _read_json_if(job_dir / "concept_sheet.json") or {}
+    vs = _read_json_if(job_dir / "views.json")
+    gates = load_gates(Path(jobs_root), job_id)
+    job_meta = _read_json_if(job_dir / f"{job_id}.job.json") or {}
+
+    intent = bundle.get("intent") or {}
+    views_map: dict[str, str] | None = None
+    if vs and isinstance(vs.get("images"), dict):
+        imgs = vs["images"]
+        if all(imgs.get(k) for k in ("front", "side", "top")):
+            views_map = {k: f"/jobs/{str(imgs[k]).replace(chr(92), '/')}" for k in ("front", "side", "top")}
+    elif all((job_dir / "s3" / f"{k}.png").is_file() for k in ("front", "side", "top")):
+        views_map = {k: f"/jobs/{job_id}/s3/{k}.png" for k in ("front", "side", "top")}
+
+    vs_ready = bool(vs and vs.get("ready_for_image_p1") and (vs.get("gates") or {}).get("pass"))
+    can_confirm_c = bool(vs_ready or _can_confirm_c(bundle))
+    can_forge = bool(gates.get("C") and can_confirm_c)
+
+    v_meta = job_meta.get("volume_meta") or {}
+    s4_payload = None
+    if summary["has_s4"]:
+        s4_payload = {
+            "glb": summary["downloads"]["glb"],
+            "qb": summary["downloads"]["qb"],
+            "vox": summary["downloads"]["vox"],
+            "zip": summary["downloads"]["zip"],
+            "size": summary["size"],
+            "filled": summary["filled"],
+            "silhouette_iou": v_meta.get("silhouette_iou"),
+            "polish": v_meta.get("polish"),
+            "stylize": v_meta.get("stylize"),
+        }
+
+    return {
+        "ok": True,
+        "id": job_id,
+        "prompt": summary["prompt"],
+        "seed": int(intent.get("seed") or 42),
+        "route": summary["route"],
+        "fsm": fsm or {"state": summary["state"]},
+        "can_confirm_c": can_confirm_c,
+        "can_forge": can_forge,
+        "s2": {
+            "status": (s2 or {}).get("status"),
+            "candidates": (s2 or {}).get("candidates") or [],
+            "pick_id": (s2 or {}).get("pick_id") or sheet.get("pick_id") or gates.get("B_pick"),
+            "recommended_res": sheet.get("recommended_res") or (s2 or {}).get("recommended_res"),
+        }
+        if s2
+        else None,
+        "s3": {
+            "views": views_map,
+            "ready_for_image_p1": vs_ready,
+            "running": job_id in _RUNNING_S3,
+        }
+        if (views_map or (job_id in _RUNNING_S3))
+        else None,
+        "s3_running": job_id in _RUNNING_S3,
+        "s4": s4_payload,
+    }
+
+
+def build_job_export_zip(*, jobs_root: Path, job_id: str) -> bytes:
+    import io
+    import zipfile
+
+    job_id = safe_job_id(job_id)
+    jobs_root = Path(jobs_root).resolve()
+    job_dir = (jobs_root / job_id).resolve()
+    job_dir.relative_to(jobs_root)
+    if not job_dir.is_dir():
+        raise FileNotFoundError(f"job not found: {job_id}")
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for fname in (f"{job_id}.qb", f"{job_id}.vox", f"{job_id}.glb", f"{job_id}.job.json"):
+            fp = job_dir / fname
+            if fp.is_file():
+                zf.write(fp, arcname=fname)
+        for view in ("front.png", "side.png", "top.png"):
+            vp = job_dir / "s3" / view
+            if vp.is_file():
+                zf.write(vp, arcname=f"s3/{view}")
+        sheet = _read_json_if(job_dir / "concept_sheet.json") or {}
+        if sheet.get("image_path"):
+            cp = (jobs_root / str(sheet["image_path"])).resolve()
+            try:
+                cp.relative_to(jobs_root)
+                if cp.is_file():
+                    zf.write(cp, arcname="concept_locked.png")
+            except ValueError:
+                pass
+    return buf.getvalue()
