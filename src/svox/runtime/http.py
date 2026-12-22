@@ -28,6 +28,7 @@ OPENAI_DEFAULT = "https://api.openai.com/v1"
 DASHSCOPE_COMPAT_DEFAULT = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 DASHSCOPE_HOST_DEFAULT = "https://dashscope.aliyuncs.com"
 TENCENT_TOKENHUB_DEFAULT = "https://tokenhub.tencentmaas.com"
+LOCAL_PAINTER_DEFAULT = "http://127.0.0.1:8788"
 RECRAFT_RASTER = "https://external.api.recraft.ai/v1/images/generations/raster"
 BRAVE_WEB = "https://api.search.brave.com/res/v1/web/search"
 BRAVE_IMAGES = "https://api.search.brave.com/res/v1/images/search"
@@ -108,6 +109,10 @@ def dashscope_api_host() -> str:
 
 def tencent_tokenhub_base() -> str:
     return (os.environ.get("TENCENT_TOKENHUB_BASE_URL") or TENCENT_TOKENHUB_DEFAULT).rstrip("/")
+
+
+def local_painter_base() -> str:
+    return (os.environ.get("LOCAL_PAINTER_URL") or LOCAL_PAINTER_DEFAULT).rstrip("/")
 
 
 class OpenAIChatProvider:
@@ -313,6 +318,8 @@ class ProdImageProvider:
             return _openai_image_generate(role, request)
         if role.provider == "dashscope":
             return _dashscope_wan_generate(role, request)
+        if role.provider == "local_painter":
+            return _local_painter_generate(role, request)
         raise HttpError(f"no image adapter for provider={role.provider}")
 
 
@@ -484,6 +491,85 @@ def _wan_image_url(data: dict[str, Any]) -> str | None:
         if isinstance(item, dict) and isinstance(item.get("url"), str):
             return item["url"]
     return None
+
+
+_LOCAL_PAINTER_STYLE_SUFFIX = (
+    "as one game-prop concept for a stylized voxel village, "
+    "three-quarter view, chunky readable voxel volumes, flat local color, "
+    "hard edges between color regions, flat solid magenta #FF00FF background, "
+    "no shadow, no pedestal, no border"
+)
+
+
+def _split_avoid(prompt: str) -> tuple[str, str]:
+    raw = (prompt or "").strip()
+    marker = "\nAvoid:"
+    if marker in raw:
+        pos, neg = raw.split(marker, 1)
+        return pos.strip(), neg.strip()
+    return raw, ""
+
+
+def _build_local_painter_prompt(role: RoleConfig, request: ImageGenRequest) -> tuple[str, str]:
+    """Build a concise <=60-word SDXL-safe prompt matching the LoRA training caption."""
+    extra = role.extra or {}
+    trigger = str(extra.get("trigger_word") or "").strip()
+    pos_raw, embedded_neg = _split_avoid(request.prompt)
+    neg = (request.negative_prompt or embedded_neg or "").strip()
+    neg = " ".join(line.strip() for line in neg.splitlines() if line.strip())
+
+    subject = (request.subject or "").strip()
+    if subject:
+        body = f"a single {subject} {_LOCAL_PAINTER_STYLE_SUFFIX}"
+    else:
+        body = pos_raw
+    if trigger and not body.lower().startswith(trigger.lower()):
+        prompt = f"{trigger}, {body}"
+    else:
+        prompt = body
+    return prompt, neg
+
+
+def _parse_size_wh(size: str | None) -> tuple[int, int]:
+    raw = str(size or "1024x1024").lower().replace("*", "x")
+    parts = raw.split("x", 1)
+    if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+        return int(parts[0]), int(parts[1])
+    return 1024, 1024
+
+
+def _local_painter_generate(role: RoleConfig, request: ImageGenRequest) -> ImageGenResult:
+    extra = role.extra or {}
+    prompt, negative_prompt = _build_local_painter_prompt(role, request)
+    width, height = _parse_size_wh(request.size or extra.get("size"))
+    body: dict[str, Any] = {
+        "prompt": prompt,
+        "negative_prompt": negative_prompt,
+        "seed": int(request.seed),
+        "width": width,
+        "height": height,
+        "steps": int(extra.get("steps") or 24),
+        "guidance_scale": float(extra.get("guidance_scale") or 7.0),
+        "lora_scale": float(extra.get("lora_scale") if extra.get("lora_scale") is not None else 0.85),
+    }
+
+    def once() -> ImageGenResult:
+        _status, data = json_request(
+            "POST",
+            f"{local_painter_base()}/v1/paint",
+            headers={},
+            body=body,
+            timeout=role.timeout_s,
+        )
+        b64 = data.get("png_base64") or data.get("b64_json") or data.get("image_b64")
+        if not isinstance(b64, str) or not b64:
+            png = _b64_image(data)
+        else:
+            png = base64.b64decode(b64.split(",", 1)[-1])
+        model_id = str(data.get("model_id") or role.model)
+        return ImageGenResult(png=png, seed=request.seed, model_id=model_id)
+
+    return _with_retries(once, timeout=role.timeout_s)
 
 
 class BraveSearchProvider:

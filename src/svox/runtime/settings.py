@@ -13,6 +13,7 @@ from typing import Any
 from svox.runtime.config import load_runtime_config
 from svox.runtime.http import (
     dashscope_compat_base,
+    local_painter_base,
     openai_base,
     tencent_tokenhub_base,
 )
@@ -33,6 +34,7 @@ ALLOWED_HOSTS = (
     "DASHSCOPE_BASE_URL",
     "TENCENT_TOKENHUB_BASE_URL",
     "OPENAI_BASE_URL",
+    "LOCAL_PAINTER_URL",
 )
 
 PROFILE_META: dict[str, dict[str, Any]] = {
@@ -41,6 +43,13 @@ PROFILE_META: dict[str, dict[str, Any]] = {
         "required": ["DASHSCOPE_API_KEY", "TENCENT_TOKENHUB_API_KEY"],
         "optional": ["BRAVE_API_KEY"],
         "hosts": ["DASHSCOPE_API_HOST", "TENCENT_TOKENHUB_BASE_URL"],
+    },
+    "cn_local_painter": {
+        "label": "国内 API + 本地 LoRA 画师（4080 局域网）",
+        "required": ["DASHSCOPE_API_KEY", "TENCENT_TOKENHUB_API_KEY"],
+        "optional": ["BRAVE_API_KEY"],
+        "hosts": ["LOCAL_PAINTER_URL", "DASHSCOPE_API_HOST", "TENCENT_TOKENHUB_BASE_URL"],
+        "local_painter": True,
     },
     "default": {
         "label": "海外 API（OpenAI + Recraft + fal）",
@@ -111,7 +120,7 @@ def save_settings(jobs_root: Path, payload: dict[str, Any]) -> dict[str, Any]:
         or "cn"
     ).lower()
     if profile not in PROFILE_META:
-        raise ValueError("profile 只能是 cn 或 default")
+        raise ValueError(f"profile 只能是 {', '.join(sorted(PROFILE_META))}")
 
     secrets = dict(existing.get("secrets") or {})
     for key in payload.get("clear") or []:
@@ -308,6 +317,21 @@ def _format_probe_error(code: int | None, raw: str) -> str:
     return f"HTTP {code}: {snippet or '请求失败'}"
 
 
+def _probe_local_painter() -> dict[str, Any]:
+    url = f"{local_painter_base()}/health"
+    started = time.time()
+    code, raw = _http_probe("GET", url, headers={}, timeout=6.0)
+    ok = code == 200
+    detail = f"本地画师已连通 ({local_painter_base()})" if ok else _format_probe_error(code, raw)
+    return {
+        "key": "LOCAL_PAINTER_URL",
+        "ok": ok,
+        "status": "ok" if ok else "error",
+        "latency_ms": int((time.time() - started) * 1000),
+        "detail": detail,
+    }
+
+
 def check_connectivity(jobs_root: Path) -> dict[str, Any]:
     info = public_config(jobs_root)
     if info["mode"] == "mock":
@@ -320,6 +344,8 @@ def check_connectivity(jobs_root: Path) -> dict[str, Any]:
         }
     meta = PROFILE_META[info["profile"]]
     checks = [_probe_key(key) for key in meta["required"]]
+    if meta.get("local_painter"):
+        checks.append(_probe_local_painter())
     all_ok = all(item["ok"] for item in checks)
     return {
         "ok": all_ok,

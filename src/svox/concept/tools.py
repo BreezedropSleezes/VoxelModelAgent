@@ -421,6 +421,8 @@ class ConceptTools:
                     n=1,
                     colors=colors,
                     background=(255, 0, 255),
+                    negative_prompt=neg,
+                    subject=self.brief["subject"] if self.brief else self.prompt,
                 )
                 try:
                     result = self.runtime.paint("painter", req)

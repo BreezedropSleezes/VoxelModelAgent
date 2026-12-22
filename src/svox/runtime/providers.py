@@ -51,6 +51,8 @@ class ImageGenRequest:
     n: int = 1
     colors: list[tuple[int, int, int]] | None = None
     background: tuple[int, int, int] | None = None
+    negative_prompt: str | None = None
+    subject: str | None = None
 
 
 @dataclass

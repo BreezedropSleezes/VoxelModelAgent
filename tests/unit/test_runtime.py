@@ -255,3 +255,91 @@ def test_cn_profile_missing_tokenhub_key_names_secret(
     assert res["status"] == "thickness_unknown"
     assert res["missing"] == ["TENCENT_TOKENHUB_API_KEY"]
     assert "TENCENT_TOKENHUB_API_KEY" in (res["message"] or "")
+
+
+def test_cn_local_painter_profile_splits_prompt_and_uses_trigger(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import base64
+
+    monkeypatch.setenv("HEARTHVOX_MODELS_PROFILE", "cn_local_painter")
+    monkeypatch.setenv("LOCAL_PAINTER_URL", "http://192.168.1.42:8788")
+    captured: dict = {}
+
+    def fake_json(method, url, *, headers, body=None, timeout=30):
+        captured["method"] = method
+        captured["url"] = url
+        captured["body"] = body
+        captured["timeout"] = timeout
+        blob = base64.b64encode(b"\x89PNG\r\n\x1a\n").decode("ascii")
+        return 200, {"png_base64": blob, "model_id": "sdxl-svox-lora-v1", "seed": 11}
+
+    monkeypatch.setattr("svox.runtime.http.json_request", fake_json)
+    rt = load_runtime(mode="prod")
+    assert rt.config.path.name == "models.cn_local_painter.yaml"
+    res = rt.paint(
+        "painter",
+        ImageGenRequest(
+            prompt="A very long wan prompt...\nAvoid: photorealistic, white border",
+            negative_prompt="photorealistic, white border, pedestal",
+            subject="ribbed orange pumpkin with curved green stem",
+            seed=11,
+            size="1024x1024",
+        ),
+    )
+    assert res.png.startswith(b"\x89PNG")
+    assert res.model_id == "sdxl-svox-lora-v1"
+    assert captured["url"] == "http://192.168.1.42:8788/v1/paint"
+    assert captured["timeout"] == 180
+    body = captured["body"]
+    assert body["prompt"].startswith("svox_prop, a single ribbed orange pumpkin with curved green stem")
+    assert "Avoid:" not in body["prompt"]
+    assert len(body["prompt"].split()) <= 60
+    assert body["negative_prompt"] == "photorealistic, white border, pedestal"
+    assert body["seed"] == 11
+    assert body["width"] == 1024 and body["height"] == 1024
+    assert body["steps"] == 24
+    assert body["lora_scale"] == 0.85
+
+
+def test_settings_check_connectivity_probes_local_painter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from svox.runtime.settings import check_connectivity, save_settings
+
+    # Ensure save_settings()'s direct os.environ mutations are rolled back on teardown
+    for var in (
+        "HEARTHVOX_MODELS",
+        "HEARTHVOX_MODELS_PROFILE",
+        "DASHSCOPE_API_KEY",
+        "TENCENT_TOKENHUB_API_KEY",
+        "LOCAL_PAINTER_URL",
+    ):
+        monkeypatch.setenv(var, "")
+        monkeypatch.delenv(var, raising=False)
+
+    save_settings(
+        tmp_path,
+        {
+            "mode": "prod",
+            "profile": "cn_local_painter",
+            "secrets": {
+                "DASHSCOPE_API_KEY": "ds-test",
+                "TENCENT_TOKENHUB_API_KEY": "th-test",
+            },
+            "hosts": {"LOCAL_PAINTER_URL": "http://192.168.1.42:8788"},
+        },
+    )
+    probed: list[str] = []
+
+    def fake_probe(method, url, *, headers, body=None, timeout=10.0):
+        probed.append(url)
+        return 200, '{"ok": true}'
+
+    monkeypatch.setattr("svox.runtime.settings._http_probe", fake_probe)
+    result = check_connectivity(tmp_path)
+    assert result["ok"] is True
+    assert result["profile"] == "cn_local_painter"
+    assert any(u == "http://192.168.1.42:8788/health" for u in probed)
+    assert any(c["key"] == "LOCAL_PAINTER_URL" and c["ok"] for c in result["checks"])
+
